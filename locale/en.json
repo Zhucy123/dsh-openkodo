@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "OpenKodo",
+    "description": "OpenKodo quota panel: plan, balance and the 5-hour / weekly / monthly rolling windows with exact reset countdowns, plus 30-day usage stats and a balance trend. Tick models to sync them into the DSH openkodo route (reasoning tiers, vision, in-subscription vs wallet labelling included). The API key stays on the Host: read in order from plugin config plaintext, a credential record, the local credential store (OPENKODO_API_KEY ref), ~/.dsh/.credentials.yaml, or the environment; the browser only receives derived numbers.",
+    "detail": "docs/DETAIL.md"
+  }
+}

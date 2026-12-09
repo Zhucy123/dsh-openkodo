@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "OpenKodo",
+    "description": "OpenKodo 额度面板：套餐、余额与三个滚动窗口（5 小时 / 每周 / 每月）的进度与精确重置倒计时，附近 30 天用量统计与余额趋势。模型列表可勾选后一键同步到 DSH 的 openkodo 路由（含思考档位、图片支持与订阅内/走余额标注）。API Key 只留在 Host：依次从插件配置明文、凭据记录、本机凭据库（OPENKODO_API_KEY 引用）、~/.dsh/.credentials.yaml、环境变量读取，浏览器只收到换算后的数值。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

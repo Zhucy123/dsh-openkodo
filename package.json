@@ -1,0 +1,53 @@
+{
+  "name": "dsh-openkodo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenKodo quota panel for DeepSeek Harness: balance, rolling windows, 30-day usage, and one-click model sync into the openkodo route.",
+  "type": "module",
+  "icon": "icon.svg",
+  "engines": {
+    "dsh": "^0.2.3-alpha.4"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "src",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "check": "node --check index.js && node --check client.js && node --check src/protocol.js && node --check src/catalog.js && node --check src/fetcher.js && node --check src/sync.js && node --check src/history.js && node --check src/credentials.js",
+    "verify": "npm run check && npm test"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

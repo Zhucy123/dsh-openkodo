@@ -1,0 +1,32 @@
+# OpenKodo usage (read-only). Installs two rows worth of behavior from one entry:
+# the Host half answers GET /api/openkodo-usage/summary behind the normal
+# Connection admission (owner principal + Host/Origin fence), and the Client half
+# renders the compact chip and the detail panel.
+#
+# Nothing here holds a secret: the API key is read at request time from the
+# credential store (ref name below), the launch environment, or
+# $DSH_HOME/.credentials.yaml, in that order.
+- insert:
+    - id: openkodo-usage
+      name: dsh-openkodo
+      config:
+        # Credential ref name (an entry under `refs:` in .credentials.yaml, also
+        # allowed as an environment variable).
+        apiKeyEnv: OPENKODO_API_KEY
+        # Optional plugin-owned credential record: `<owner>/<id>`.
+        apiKeyRecord: ""
+        # Optional plaintext fallback. Prefer the credential store: a value here is
+        # stored in your profile patch in the clear.
+        apiKey: ""
+        endpoint: https://api.openkodo.dev/api/plugin/usage
+        pollSeconds: 60
+        timeoutMs: 8000
+        # `dock` = chip above the composer; `sidebar` = button at the sidebar foot;
+        # `both` = both surfaces.
+        placement: dock
+        showSidebarButton: false
+        # Progress-bar thresholds, in percent of the window limit.
+        warnAt: 70
+        dangerAt: 90
+        # Per-model usage lists only the models the current period actually used.
+        usedModelsOnly: true

@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+.ptc-repl-*.js
+_client-stage*.js
+_splice*.mjs
+_parity-seg.txt
