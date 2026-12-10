@@ -505,25 +505,42 @@ export function apply(ctx, config) {
         // The panel sends the ids the user ticked. An ABSENT list means "every callable
         // model" (a first-time sync that just wants the route to exist); an EMPTY list is
         // a real answer — the user unticked everything — and must not be read as "all".
-        let chosen = null
+        let body
         try {
-          const body = await request.json()
-          if (body && Array.isArray(body.models)) chosen = body.models.filter(id => typeof id === 'string')
+          body = await request.json()
         } catch {
-          chosen = null
+          return json({ ok: false, reason: 'invalid-body' }, 400)
         }
-        // Re-read the catalogue immediately: a sync written from a stale model list
-        // would drop models upstream added since the last poll.
+        if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+          return json({ ok: false, reason: 'invalid-body' }, 400)
+        }
+        let chosen = null
+        if (Object.hasOwn(body, 'models')) {
+          if (!Array.isArray(body.models) || !body.models.every(id => typeof id === 'string' && id.trim() !== '')) {
+            return json({ ok: false, reason: 'invalid-body' }, 400)
+          }
+          chosen = body.models
+        }
+        // Only an explicit empty selection may remove the route. It needs no
+        // catalogue lookup, unlike a request that adds or updates models.
+        if (chosen?.length === 0) {
+          const live = currentConfig()
+          const result = await writeSyncRow([], live.apiKeyEnv, deriveBaseURL(live.endpoint))
+          return json({ ...result, provider: SYNC_PROVIDER, row: SYNC_ROW_ID, models: 0 }, result.ok ? 200 : 409)
+        }
+        // A failed refresh may return retained data for display, but that data
+        // is not authoritative enough to write the provider route.
         const catalogState = await catalog.read({ force: true })
-        if (catalogState.catalog === null || catalogState.callable === null) {
+        if (catalogState.stale || catalogState.failure !== null || catalogState.catalog === null || catalogState.callable === null) {
           return json({ ok: false, reason: 'catalog-unavailable' }, 503)
         }
         const chat = callableChatModels(catalogState.catalog, catalogState.callable, reader.state().snapshot?.planCode ?? null, catalogState.planAllowances)
-        // An id the user ticked but that is not callable must not be written: the
-        // picker would then offer a model this key cannot use.
         const wanted = chosen === null
           ? chat
           : chat.filter(model => chosen.includes(model.code))
+        if (wanted.length === 0 || (chosen !== null && wanted.length !== new Set(chosen).size)) {
+          return json({ ok: false, reason: 'no-models' }, 409)
+        }
         const live = currentConfig()
         const result = await writeSyncRow(wanted.map(model => ({
           code: model.code,
