@@ -369,11 +369,13 @@ export function modelBilling(model, planCode, allowances) {
   if (model && model.walletOnly === true) return 'wallet'
   if (typeof planCode !== 'string' || planCode === '') return 'unknown'
   const code = model && typeof model.code === 'string' ? model.code : ''
-  // 口径A + 例外（用户选定方案2）：以官网公开列表为准，公开的 12 个 chat 模型默认订阅内；
+  // 口径A + 例外（用户选定方案2）：以官网公开列表为准，公开的 chat 模型默认订阅内；
   // 额度表只作正向证据（当前套餐含 → subscription），不再用「别套餐有」判 wallet。
-  // 例外：GPT 三款在 go/lite 下走账户余额（真实计费），公开数据（目录空列表 + 额度表
-  // 只有 pro/max）与 FlashX 同构、无法区分，故按 code 硬编码。风险：上游改 code 或新增
-  // GPT 模型时需手动补此表；真实目录抽查测试会先红，届时更新即可。
+  // 例外：这三款 GPT 在 go/lite 下走账户余额（用户实测计费），而上游数据把它们也列进
+  // go（与走订阅的 FlashX 等模型完全同构），无法用字段区分，故按 code 硬编码。
+  // 实测 Luna 与其余 chat 模型一样在订阅内，不在名单里——名单宁窄勿宽：误标走余额
+  // 会让人以为在用余额，比漏标更误导。风险：上游改 code 或新增走余额的 GPT 时需手动补；
+  // 真实目录抽查测试会先红，届时更新即可。
   const walletGated = new Set(['gpt-6.1-terra', 'gpt-6.2-astra', 'gpt-6.2-sol'])
   if (walletGated.has(code) && (planCode === 'go' || planCode === 'lite')) return 'wallet'
   if (allowances instanceof Map && allowances.size > 0 && code !== '') {

@@ -345,11 +345,15 @@ describe('modelBilling 订阅内 / 走余额判定', () => {
   })
 
   it('GPT 三款在 go/lite 硬编码走余额（口径A例外），pro 下仍订阅内', () => {
+    // 实测：Luna 在订阅内，只有这三款在 go/lite 下走余额。
     for (const code of ['gpt-6.1-terra', 'gpt-6.2-astra', 'gpt-6.2-sol']) {
       assert.equal(modelBilling({ code, walletOnly: false, planCodes: [] }, 'go'), 'wallet', code + ' go')
       assert.equal(modelBilling({ code, walletOnly: false, planCodes: [] }, 'lite'), 'wallet', code + ' lite')
       assert.equal(modelBilling({ code, walletOnly: false, planCodes: [] }, 'pro'), 'subscription', code + ' pro 不走例外')
     }
+    // Luna 是订阅内（实测）：上游把它的 plan_codes 写成 [go,pro,max]，走正向证据即订阅内。
+    assert.equal(modelBilling({ code: 'gpt-6-luna', walletOnly: false, planCodes: ['go', 'pro', 'max'] }, 'go'), 'subscription', 'Luna 在 Go 订阅内')
+    assert.equal(modelBilling({ code: 'gpt-6-luna', walletOnly: false, planCodes: [] }, 'go'), 'subscription', 'Luna 即使目录空列表也按口径A订阅内')
     // FlashX 不是例外名单成员：空目录列表按口径A订阅内（上游数据与 GPT 同构，靠此名单区分）。
     assert.equal(modelBilling({ code: 'glm-5.3-flashx', walletOnly: false, planCodes: [] }, 'go'), 'subscription')
   })
