@@ -135,8 +135,9 @@ describe('模型卡片', () => {
   it('卡片上显示价格、上下文、最大输出与思考档位', () => {
     const ui = harness()
     const text = ui.texts(ui.panelOf(state)).join(' ')
-    assert.ok(text.includes('models.priceIn'), 'the input rate reaches the card')
-    assert.ok(text.includes('models.priceOut'), 'the output rate reaches the card')
+    assert.ok(text.includes('models.rateInLabel'), 'the input-rate leg reaches the card')
+    assert.ok(text.includes('models.rateOutLabel'), 'the output-rate leg reaches the card')
+    assert.ok(text.includes('0.12'), 'the off-peak input figure is rendered')
     assert.ok(text.includes('models.efforts'), 'the effort ladder is shown')
     assert.ok(text.includes('models.out'), 'the output cap is shown')
     assert.ok(text.includes('1,000,000'), 'the context window is shown')

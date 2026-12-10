@@ -239,9 +239,13 @@ window.__ModuleLoader__.load({
     'models.priceIn': '输入 ${v}/M',
     'models.priceCached': '缓存 ${v}/M',
     'models.priceOut': '输出 ${v}/M',
+    'models.rateInLabel': '输入',
+    'models.rateCachedLabel': '缓存',
+    'models.rateOutLabel': '输出',
     'models.priceUnpublished': '上游未公布价格',
     'models.ctxLabel': '上下文',
     'models.out': '最大输出 {out}',
+    'models.outLabel': '最大输出',
     'models.efforts': '思考档位：{list}',
     'models.effortsNone': '不支持思考档位',
     'models.refreshedSummary': '同步于 {when} · 共 {count} 个',
@@ -431,9 +435,13 @@ window.__ModuleLoader__.load({
     'models.priceIn': 'in ${v}/M',
     'models.priceCached': 'cached ${v}/M',
     'models.priceOut': 'out ${v}/M',
+    'models.rateInLabel': 'in',
+    'models.rateCachedLabel': 'cache',
+    'models.rateOutLabel': 'out',
     'models.priceUnpublished': 'no published price',
     'models.ctxLabel': 'Context',
     'models.out': 'max out {out}',
+    'models.outLabel': 'max out',
     'models.efforts': 'Efforts: {list}',
     'models.effortsNone': 'No reasoning efforts',
     'models.refreshedSummary': 'Synced {when} · {count} total',
@@ -739,7 +747,7 @@ window.__ModuleLoader__.load({
     '.oku-btn-sm{min-block-size:24px;padding:3px 9px;font-size:11px;border-radius:7px}',
     '.oku-btn-primary{background:var(--dsw-alias-state-business-primary,#4176e6);border-color:transparent;color:#fff}',
     '.oku-btn-primary:hover:not(:disabled){background:color-mix(in oklab,var(--dsw-alias-state-business-primary,#4176e6) 88%,#000);border-color:transparent}',
-    '.oku-body{padding:18px 20px 22px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;display:flex;flex-direction:column;gap:18px}',
+    '.oku-body{padding:18px 20px 22px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;display:flex;flex-direction:column;gap:20px}',
 
     // Overview Bento Grid (Hero Balance + Calls Estimate)
     '.oku-overview{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}',
@@ -763,7 +771,7 @@ window.__ModuleLoader__.load({
     '.oku-select:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#4176e6);outline-offset:1px}',
 
     // Sections & generic cards
-    '.oku-section{display:flex;flex-direction:column;gap:9px}',
+    '.oku-section{display:flex;flex-direction:column;gap:10px}',
     '.oku-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}',
     '.oku-section-title{margin:0;font-size:11px;font-weight:650;letter-spacing:.5px;text-transform:uppercase;color:var(--dsw-alias-label-tertiary,#8b949e)}',
     '.oku-card{border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.22));border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;background:var(--dsw-alias-bg-layer-1,transparent)}',
@@ -823,7 +831,14 @@ window.__ModuleLoader__.load({
     '.oku-parity-status{font-size:11px;font-weight:400;color:var(--dsw-alias-label-tertiary,#8b949e);font-variant-numeric:tabular-nums}',
     '.oku-parity-actions{display:flex;align-items:center;gap:6px;flex:none;flex-wrap:wrap}',
     '.oku-parity-refresh{flex:none}',
-    '.oku-model-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+    // Sticky inside the panel's scroll area: with a long model list the search
+    // and filters would scroll away, forcing the reader to scroll back to change
+    // one. The opaque background keeps cards from showing through, and the
+    // negative top cancels the body's padding so it parks flush under the header.
+    '.oku-model-toolbar{position:sticky;top:-18px;z-index:4;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-6px -4px 0;padding:12px 4px 10px;background:var(--dsw-alias-bg-layer-1,#fff)}',
+    // A hairline that reads as "controls above, list below" whether or not the
+    // toolbar is currently stuck; no scroll listener needed for the divider.
+    '.oku-model-toolbar::after{content:"";position:absolute;inset-inline:-16px;bottom:0;height:1px;background:var(--dsw-alias-border-l1,rgba(128,128,128,.16))}',
     '.oku-search-input{flex:1;min-width:160px;min-block-size:28px;padding:4px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.26));background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,#1f2328);font-size:12px;font-family:inherit}',
     '.oku-search-input:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#4176e6);outline-offset:1px}',
     '.oku-filter-group{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}',
@@ -840,28 +855,51 @@ window.__ModuleLoader__.load({
     '.oku-model-card:has(.oku-parity-check:focus-visible){outline:2px solid var(--dsw-alias-state-business-primary,#4176e6);outline-offset:1px}',
     '.oku-model-card-extra{cursor:default;opacity:.85}',
     '.oku-model-card-extra:hover{background:var(--dsw-alias-bg-layer-1,#fff);border-color:var(--dsw-alias-border-l2,rgba(128,128,128,.22))}',
-    '.oku-model-head{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0}',
+    // The name owns the first row; the badges wrap to the next line when they
+    // cannot fit beside it, so a long model name is never squeezed to nothing
+    // and the badges never stack into a ragged column.
+    '.oku-model-head{display:flex;align-items:center;gap:6px 8px;font-size:13px;min-width:0;flex-wrap:wrap}',
     '.oku-model-check-label{display:flex;align-items:center;flex:none}',
     '.oku-parity-check{flex:none;width:14px;height:14px;margin:0;cursor:pointer;accent-color:var(--dsw-alias-state-business-primary,#4176e6)}',
     '.oku-parity-tick{flex:none;width:14px;text-align:center;font-size:12px;line-height:1;color:var(--dsw-alias-state-success-primary,#2da44e)}',
     '.oku-parity-tick-off{color:var(--dsw-alias-state-error-primary,#cf222e)}',
-    '.oku-model-name{font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}',
-    '.oku-model-tail{display:flex;align-items:center;gap:5px;flex:none}',
+    '.oku-model-name{font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 140px}',
+    '.oku-model-tail{display:flex;align-items:center;gap:5px;flex:none;margin-inline-start:auto}',
     '.oku-state-pill{font-size:10px;padding:1px 6px;border-radius:999px;font-weight:500;white-space:nowrap;background:transparent;border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.28));color:var(--dsw-alias-label-tertiary,#8b949e)}',
     '.oku-state-pill.is-declared{border-color:transparent;background:var(--dsw-alias-state-success-tertiary,rgba(45,164,78,.13));color:var(--dsw-alias-state-success-primary,#2da44e)}',
     '.oku-state-pill.is-extra{border-color:transparent;background:color-mix(in oklab,var(--dsw-alias-state-error-primary,#cf222e) 12%,transparent);color:var(--dsw-alias-state-error-primary,#cf222e)}',
-    '.oku-vision{flex:none;font-size:10px;padding:1px 6px;border-radius:999px;font-weight:500;white-space:nowrap;background:color-mix(in oklab,var(--dsw-alias-state-business-primary,#4176e6) 10%,transparent);color:var(--dsw-alias-state-business-primary,#4176e6);border:1px solid color-mix(in oklab,var(--dsw-alias-state-business-primary,#4176e6) 24%,transparent)}',
-    '.oku-vision-off{background:transparent;color:var(--dsw-alias-label-secondary,#57606a);border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.28))}',
-    '.oku-model-rates{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:4px 8px;border-radius:6px;background:var(--dsw-alias-bg-module-platform,rgba(127,127,127,.07));font-size:11px;line-height:1.35;font-variant-numeric:tabular-nums}',
-    '.oku-model-price{color:var(--dsw-alias-label-secondary,#57606a)}',
+    // Capability badge (images): a positive fact about the model, so it stays
+    // quiet — a filled blue pill here competed with the state pill for attention.
+    '.oku-cap{flex:none;font-size:10px;padding:1px 6px;border-radius:999px;font-weight:500;white-space:nowrap;background:transparent;color:var(--dsw-alias-label-secondary,#57606a);border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.28))}',
+    // Text-only is the absence of a capability: the lowest possible weight.
+    '.oku-cap-off{color:var(--dsw-alias-label-tertiary,#8b949e);border-color:transparent}',
+    // Billing badge: which pocket the money comes from. The default case
+    // (inside the subscription) is neutral; wallet-billing is the one that
+    // changes what the reader is spending, so it carries the caution tone.
+    '.oku-billing{flex:none;font-size:10px;padding:1px 6px;border-radius:999px;font-weight:500;white-space:nowrap;background:transparent;color:var(--dsw-alias-label-secondary,#57606a);border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.28))}',
+    '.oku-billing-wallet{border-color:color-mix(in oklab,var(--dsw-alias-state-warn-primary,#d29922) 40%,transparent);background:color-mix(in oklab,var(--dsw-alias-state-warn-primary,#d29922) 12%,transparent);color:var(--dsw-alias-state-warn-label,#9a6700);font-weight:600}',
+    '.oku-model-rates{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;padding:5px 8px;border-radius:7px;background:var(--dsw-alias-bg-module-platform,rgba(127,127,127,.07));font-size:11px;line-height:1.35;font-variant-numeric:tabular-nums}',
+    // Three legs, three cells: the faint label names the leg, the figure carries
+    // the weight, so a column of cards reads as comparable numbers rather than
+    // as three run-on sentences.
+    '.oku-model-price{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;min-width:0;color:var(--dsw-alias-label-secondary,#57606a)}',
+    '.oku-rate{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}',
+    '.oku-rate-k{font-size:10px;color:var(--dsw-alias-label-tertiary,#8b949e)}',
+    '.oku-rate-v{font-weight:600;color:var(--dsw-alias-label-primary,#1f2328)}',
     '.oku-model-price-none{font-style:italic;color:var(--dsw-alias-label-tertiary,#8b949e)}',
     '.oku-rate-badges{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}',
     '.oku-rate-badge{font-size:10px;padding:1px 5px;border-radius:4px;border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.22));background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-secondary,#57606a);white-space:nowrap}',
     '.oku-rate-badge-offpeak{border-color:color-mix(in oklab,var(--dsw-alias-state-success-primary,#2da44e) 32%,transparent);color:var(--dsw-alias-state-success-primary,#2da44e)}',
     '.oku-rate-badge-high{border-color:color-mix(in oklab,var(--dsw-alias-state-business-primary,#4176e6) 28%,transparent);color:var(--dsw-alias-state-business-primary,#4176e6)}',
-    '.oku-model-specs{display:flex;flex-direction:column;gap:2px;font-size:11px;line-height:1.4;color:var(--dsw-alias-label-tertiary,#8b949e);font-variant-numeric:tabular-nums}',
-    '.oku-model-caps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
-    '.oku-model-ctx,.oku-model-out{color:var(--dsw-alias-label-secondary,#57606a)}',
+    // Pushed to the bottom so the price row above it sits at the same height on
+    // every card in a row: comparing prices across cards is the whole point of
+    // the grid, and ragged baselines made the eye hunt for them.
+    '.oku-model-specs{display:flex;flex-direction:column;gap:3px;margin-top:auto;padding-top:2px;font-size:11px;line-height:1.4;color:var(--dsw-alias-label-tertiary,#8b949e);font-variant-numeric:tabular-nums}',
+    '.oku-model-caps{display:flex;align-items:baseline;gap:4px 6px;flex-wrap:wrap}',
+    // The label recedes, the figure carries the weight — the same split the
+    // price row uses, so the two rows read as one system.
+    '.oku-model-ctx,.oku-model-out{color:var(--dsw-alias-label-tertiary,#8b949e)}',
+    '.oku-spec-v{font-weight:600;color:var(--dsw-alias-label-secondary,#57606a)}',
     '.oku-model-efforts{color:var(--dsw-alias-label-tertiary,#8b949e);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.oku-meta-dot{opacity:.45}',
     '.oku-sync-bar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in oklab,var(--dsw-alias-state-warn-primary,#d29922) 55%,transparent);background:color-mix(in oklab,var(--dsw-alias-state-warn-primary,#d29922) 8%,var(--dsw-alias-bg-layer-1,#fff));box-shadow:0 4px 16px rgba(0,0,0,.08)}',
@@ -1724,20 +1762,34 @@ window.__ModuleLoader__.load({
                                 // Only a verdict the catalogue proves gets a badge: an empty
                                 // plan list declares nothing (GPT/DeepSeek/GLM all publish one
                                 // while differing in practice), so those stay unbadged.
+                                // Billing first: it decides which pocket pays, so it is
+                                // the badge the reader should notice. Wallet-billing
+                                // wears the caution tone; the subscription case is
+                                // neutral because it is the expected one.
                                 row.billing === 'wallet'
-                                  ? h('span', { className: 'oku-vision oku-vision-off' }, t('models.billingWallet'))
+                                  ? h('span', { className: 'oku-billing oku-billing-wallet' }, t('models.billingWallet'))
                                   : row.billing === 'subscription'
-                                    ? h('span', { className: 'oku-vision oku-vision-off' }, t('models.billingSubscription'))
+                                    ? h('span', { className: 'oku-billing' }, t('models.billingSubscription'))
                                     : null,
                                 row.vision
-                                  ? h('span', { className: 'oku-vision' }, t('models.visionYes'))
-                                  : h('span', { className: 'oku-vision oku-vision-off' }, t('models.visionNo')))),
+                                  ? h('span', { className: 'oku-cap' }, t('models.visionYes'))
+                                  : h('span', { className: 'oku-cap oku-cap-off' }, t('models.visionNo')))),
                             h('div', { className: 'oku-model-rates' },
+                              // Three legs as three cells: the reader compares the same
+                              // leg across models down a column, which a single run-on
+                              // sentence made slow. The label is faint and the figure
+                              // carries the weight, so the row scans as numbers.
                               hasPrice
                                 ? h('span', { className: 'oku-model-price' },
-                                    t('models.priceIn', { v: fmtRate(rateInput) }),
-                                    rateCached === null ? null : ' · ' + t('models.priceCached', { v: fmtRate(rateCached) }),
-                                    ' · ' + t('models.priceOut', { v: fmtRate(rateOut) }))
+                                    h('span', { className: 'oku-rate' },
+                                      h('span', { className: 'oku-rate-k' }, t('models.rateInLabel')),
+                                      h('span', { className: 'oku-rate-v' }, fmtRate(rateInput))),
+                                    rateCached === null ? null : h('span', { className: 'oku-rate' },
+                                      h('span', { className: 'oku-rate-k' }, t('models.rateCachedLabel')),
+                                      h('span', { className: 'oku-rate-v' }, fmtRate(rateCached))),
+                                    h('span', { className: 'oku-rate' },
+                                      h('span', { className: 'oku-rate-k' }, t('models.rateOutLabel')),
+                                      h('span', { className: 'oku-rate-v' }, fmtRate(rateOut))))
                                 : h('span', { className: 'oku-model-price oku-model-price-none' }, t('models.priceUnpublished')),
                               usingOffpeak || hasHighTier
                                 ? h('span', { className: 'oku-rate-badges' },
@@ -1760,9 +1812,9 @@ window.__ModuleLoader__.load({
                                 : null),
                             h('div', { className: 'oku-model-specs' },
                               h('div', { className: 'oku-model-caps' },
-                                h('span', { className: 'oku-model-ctx' }, t('models.ctxLabel') + ' ', fmtCount(row.contextWindow)),
+                                h('span', { className: 'oku-model-ctx' }, t('models.ctxLabel'), h('span', { className: 'oku-spec-v' }, ' ' + fmtCount(row.contextWindow))),
                                 h('span', { className: 'oku-meta-dot', 'aria-hidden': 'true' }, '·'),
-                                h('span', { className: 'oku-model-out' }, t('models.out', { out: fmtCount(row.maxOutput) }))),
+                                h('span', { className: 'oku-model-out' }, t('models.outLabel'), h('span', { className: 'oku-spec-v' }, ' ' + fmtCount(row.maxOutput)))),
                               h('div', { className: 'oku-model-efforts', title: (row.efforts || []).join(' / ') },
                                 (row.efforts || []).length === 0
                                   ? t('models.effortsNone')
