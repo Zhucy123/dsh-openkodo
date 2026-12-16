@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 
 /** Mount client.js with a fake React, as tests/client.ui.test.mjs does. */
-function harness() {
+function harness(fetch = async () => Response.json({})) {
   const src = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
   let handoff = null
   const styles = new Map()
@@ -27,7 +27,7 @@ function harness() {
       createElement: () => ({ id: '', textContent: '', remove() { styles.delete(this.id) } }),
       head: { appendChild: (el) => { styles.set(el.id, el) } },
     },
-    fetch: async () => ({ ok: true, json: async () => ({}) }),
+    fetch,
     setTimeout, clearTimeout, setInterval, clearInterval, console, Error, JSON, Date, Math, Number, String, Object, Array,
   }
   sandbox.globalThis = sandbox
@@ -35,7 +35,10 @@ function harness() {
   vm.runInContext(src, sandbox)
   if (handoff === null) throw new Error('client.js registered no module')
 
-  let injected = { value: null, index: 0 }
+  // The panel and model section each mount once. Keep their local hooks
+  // between renders, but inject the controller snapshot as before.
+  const hooks = new Map()
+  let injected, current, index
   const ELEMENT = Symbol('element')
   const React = {
     createElement(type, props, ...kids) {
@@ -46,9 +49,11 @@ function harness() {
       return { [ELEMENT]: true, type, props: merged, children: kept }
     },
     useState(fallback) {
-      const isFirst = injected.index === 0
-      injected.index += 1
-      return [isFirst && injected.value !== null ? injected.value : (typeof fallback === 'function' ? fallback() : fallback), () => {}]
+      if (fallback === controller.getSnapshot) return [injected, () => {}]
+      const local = current
+      const slot = index++
+      if (!(slot in local)) local[slot] = typeof fallback === 'function' ? fallback() : fallback
+      return [local[slot], value => { local[slot] = typeof value === 'function' ? value(local[slot]) : value }]
     },
     useEffect() {}, useRef: (value) => ({ current: value }),
   }
@@ -63,6 +68,8 @@ function harness() {
     slots: { inject: (_s, fn) => fn(), register: (opts, comp) => { registered.push({ opts, comp }) } },
   })
 
+  const overlay = registered.find(r => r.opts.id === 'openkodo-usage.panel').comp({})
+  const { controller } = overlay.props
   const render = (node, depth = 0) => {
     if (depth > 60) throw new Error('render recursion is too deep')
     if (node === null || node === undefined || node === false) return null
@@ -70,9 +77,10 @@ function harness() {
     if (Array.isArray(node)) return node.map(child => render(child, depth + 1)).filter(child => child !== null)
     if (!node[ELEMENT]) return String(node)
     if (typeof node.type === 'function') {
-      const outer = injected.index
-      injected.index = 0
-      try { return render(node.type(node.props), depth + 1) } finally { injected.index = outer }
+      if (!hooks.has(node.type)) hooks.set(node.type, [])
+      current = hooks.get(node.type)
+      index = 0
+      return render(node.type(node.props), depth + 1)
     }
     return { tag: node.type, props: node.props, kids: node.children.map(kid => render(kid, depth + 1)).filter(kid => kid !== null) }
   }
@@ -90,11 +98,8 @@ function harness() {
     return out
   }
   return {
-    registered, texts, nodes, render,
-    panelOf: (state) => {
-      injected = { value: state, index: 0 }
-      return render(registered.find(r => r.opts.id === 'openkodo-usage.panel').comp({}))
-    },
+    controller, texts, nodes,
+    panelOf: (state) => { injected = state; return render(overlay) },
   }
 }
 
@@ -159,5 +164,133 @@ describe('模型卡片', () => {
     const ui = harness()
     const text = ui.texts(ui.panelOf(state)).join(' ')
     assert.ok(text.includes('models.refreshedSummary'), 'the last-refresh line is rendered')
+  })
+})
+
+describe('model selection through the panel slot', () => {
+  function mount(fetch, models = DATA.models) {
+    const ui = harness(fetch)
+    const tree = () => ui.panelOf({ ...ui.controller.getSnapshot(), panelOpen: true, data: { ...DATA, models } })
+    const controls = () => ui.nodes(tree())
+    const button = label => controls().find(n => n.tag === 'button' && n.props.children === 'models.' + label)?.props
+    const boxes = () => controls().filter(n => n.props.type === 'checkbox').map(n => n.props)
+    const search = value => controls().find(n => n.props.type === 'search').props.onChange({ target: { value } })
+    const text = () => ui.texts(tree()).join(' ')
+    return { button, boxes, search, text, controller: ui.controller }
+  }
+
+  it('changes only matching rows, preserving both hidden edits and hidden saved ticks', async () => {
+    const posts = []
+    const ui = mount(async (_url, init) => {
+      if (init.method === 'POST') posts.push(JSON.parse(init.body).models)
+      return Response.json(init.method === 'POST' ? { ok: true, outcome: 'updated' } : DATA)
+    }, { ...DATA.models, rows: [...DATA.models.rows, { code: 'keep', name: 'Keep', state: 'declared' }] })
+    ui.button('filterMissing').onClick()
+    ui.button('selectVisible').onClick()
+    assert.equal(ui.boxes().length, 1, 'newly ticked row stays visible until saved')
+    assert.match(ui.text(), /models.state.add/)
+    ui.button('filterAll').onClick()
+    ui.search('cheap')
+    ui.button('clearVisible').onClick()
+    assert.match(ui.text(), /models.state.remove/)
+    ui.search('no-match')
+    assert.equal(ui.button('selectVisible').disabled, true)
+    assert.equal(ui.button('clearVisible').disabled, true)
+    ui.button('clearFilters').onClick()
+    await ui.button('syncSelected').onClick()
+    assert.deepEqual(posts, [['noprice', 'keep']])
+  })
+
+  it('only sends an empty list after confirming removal; cancel and undo do not write', async () => {
+    const posts = []
+    const ui = mount(async (_url, init) => {
+      if (init.method === 'POST') posts.push(JSON.parse(init.body).models)
+      return Response.json({ ok: true, outcome: 'removed' })
+    })
+    ui.button('selectNone').onClick()
+    await ui.button('syncNone').onClick()
+    ui.button('cancel').onClick()
+    ui.button('resetChanges').onClick()
+    assert.equal(ui.button('syncNone'), undefined)
+    assert.equal(ui.boxes()[0].checked, true)
+    ui.button('selectNone').onClick()
+    await ui.button('syncNone').onClick()
+    assert.deepEqual(posts, [])
+    await ui.button('confirmRemove').onClick()
+    assert.deepEqual(posts, [[]])
+  })
+
+  it('shows automatic cleanup alongside edits; extra-only removal still needs confirmation', async () => {
+    const extra = { code: 'retired', name: 'Retired', state: 'extra' }
+    const ui = mount(undefined, { ...DATA.models, rows: [...DATA.models.rows, extra] })
+    ui.button('selectAll').onClick()
+    assert.match(ui.text(), /models.dirtyHint/)
+    assert.match(ui.text(), /models.extraHint/)
+    const only = mount(undefined, { ...DATA.models, rows: [extra] })
+    await only.button('syncNone').onClick()
+    assert.ok(only.button('confirmRemove'))
+  })
+
+  it('locks edits during a write, keeps ticks on HTTP failure and clears the error on undo', async () => {
+    const ui = mount(async () => new Response('Unavailable', { status: 503 }))
+    ui.button('selectAll').onClick()
+    const write = ui.button('syncSelected').onClick()
+    assert.ok(ui.boxes().every(box => box.disabled))
+    assert.ok(ui.button('selectNone').disabled)
+    assert.ok(ui.button('refreshModels').disabled)
+    await write
+    assert.ok(ui.boxes().every(box => box.checked && !box.disabled))
+    assert.match(ui.text(), /models.syncFailed/)
+    ui.button('resetChanges').onClick()
+    assert.doesNotMatch(ui.text(), /models.syncFailed/)
+  })
+
+  it('retries failed catalogues and does not offer edits on a read-only profile', () => {
+    const failed = mount(undefined, { reason: 'catalog-failed' })
+    assert.ok(failed.button('refreshModels'))
+    const readonly = mount(undefined, { ...DATA.models, canWrite: false })
+    assert.ok(readonly.boxes().every(box => box.disabled))
+    assert.equal(readonly.button('selectAll'), undefined)
+    assert.match(readonly.text(), /models.syncNoEditor/)
+  })
+
+  it('distinguishes a successful write followed by a failed read from a failed write', async () => {
+    const ui = mount(async (_url, init) => init.method === 'POST'
+      ? Response.json({ ok: true, outcome: 'updated' })
+      : new Response(null, { status: 503 }))
+    ui.button('selectAll').onClick()
+    await ui.button('syncSelected').onClick()
+    assert.match(ui.text(), /models.savedWithoutRefresh/)
+    assert.doesNotMatch(ui.text(), /models.syncFailed/)
+    assert.equal(ui.button('syncSelected'), undefined)
+  })
+
+  it('does not suggest replacing the key when the panel itself is unreachable', () => {
+    const ui = harness()
+    const tree = ui.panelOf({ ...ui.controller.getSnapshot(), error: 'HTTP 503', panelOpen: true })
+    assert.ok(ui.texts(tree).includes('panel.readFailed'))
+    assert.equal(ui.nodes(tree).some(n => n.props.type === 'password'), false)
+  })
+
+  it('reads a new summary after a write even if another forced read is still pending', async () => {
+    let release
+    const first = new Promise(resolve => { release = resolve })
+    let reads = 0
+    let writes = 0
+    const { controller } = mount(async (_url, init) => {
+      if (init.method === 'POST') { writes++; return Response.json({ ok: true, outcome: 'updated' }) }
+      return ++reads === 1 ? first : Response.json({ version: 'after' })
+    })
+    const before = controller.refresh()
+    const save = controller.syncModels(['cheap'])
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(controller.getSnapshot().syncing, true)
+    assert.equal(await controller.syncModels(['cheap']), null)
+    release(Response.json({ version: 'before' }))
+    await Promise.all([before, save])
+    assert.equal(controller.getSnapshot().data.version, 'after')
+    assert.equal(controller.getSnapshot().syncing, false)
+    assert.equal(await controller.syncModels(undefined), null)
+    assert.equal(writes, 1)
   })
 })

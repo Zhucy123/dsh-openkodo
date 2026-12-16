@@ -281,7 +281,7 @@ export function apply(ctx, config) {
           billing: model.billing ?? 'unknown',
           price: model.price ?? null,
         })),
-        canWrite: ctx.get('configEditor') !== undefined,
+        canWrite: ctx.get('configEditor') != null,
         reason: null,
         fetchedAt: catalogState.fetchedAt,
         stale: catalogState.stale === true,
@@ -301,7 +301,7 @@ export function apply(ctx, config) {
           billing: model.billing ?? 'unknown',
           price: model.price ?? null,
         })),
-        canWrite: ctx.get('configEditor') !== undefined,
+        canWrite: ctx.get('configEditor') != null,
         reason: 'no-declared-list',
         fetchedAt: catalogState.fetchedAt,
         stale: catalogState.stale === true,
@@ -310,13 +310,13 @@ export function apply(ctx, config) {
     const rows = describeChatModels(chat, list, catalogState.catalog, planCode, catalogState.planAllowances)
     return {
       chat: chat.length,
-      declared: list.length,
+      declared: rows.filter(row => row.state === 'declared').length,
       // The whole list, not just the gaps: the reader wants to see what is already
       // wired in as much as what is not.
       rows,
       // Whether this plugin owns a writable route, so the panel can offer the sync
       // button only where the write is actually available.
-      canWrite: ctx.get('configEditor') !== undefined,
+      canWrite: ctx.get('configEditor') != null,
       reason: null,
       // How old the catalogue behind these rows is. The panel says so when a
       // failed read left it on the previous answer, so a stale capacity list is
@@ -393,7 +393,7 @@ export function apply(ctx, config) {
   /**
    * Write the managed provider row, or report why it cannot be written.
    *
-   * Three outcomes, each distinct to the caller: `created` and `updated` mean the
+   * `created`, `updated` and `removed` mean the
    * profile patch changed and the model picker will follow; `unchanged` means the
    * stored row already matches and no write happened. Failure carries a reason
    * instead of throwing, because the panel needs to show it.
@@ -452,8 +452,7 @@ export function apply(ctx, config) {
         //   `?models=1` re-reads the model catalogue now.
         // They are deliberately separate. The usage numbers are what a reader
         // watches, so they refresh on demand and on every poll; the catalogue
-        // changes on the order of days, so it is read only when someone asks for
-        // it. A plain poll therefore sends exactly one upstream request.
+        // uses its own TTL and retries, unless explicitly refreshed.
         const url = new URL(request.url)
         const forced = url.searchParams.get('force') === '1'
         const modelsForced = url.searchParams.get('models') === '1'

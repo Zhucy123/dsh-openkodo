@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { apply } from '../index.js'
 
 const existing = { options: { id: 'openkodo' } }
 
-function start(t) {
+function start(t, declared = []) {
   const routes = new Map()
   const writes = []
   const upstream = { status: 200, ids: ['alpha', 'beta'], calls: 0 }
   t.mock.method(globalThis, 'fetch', async (url) => {
     upstream.calls++
+    if (url.endsWith('/api/plugin/usage')) return Response.json({}, { status: 503 })
     if (url.endsWith('/api/public/models')) {
       return Response.json({ models: ['alpha', 'beta'].map(code => ({ code, kind: 'chat' })) })
     }
@@ -23,8 +25,9 @@ function start(t) {
     editRow: async (entry, update) => writes.push({ entry, models: update().models.map(model => model.id) }),
     remove: async (entry) => writes.push({ entry, removed: true }),
   }
+  const llm = { listModels: async () => declared.map(id => ({ id })) }
   apply({
-    get: (service) => service === 'configEditor' ? editor : undefined,
+    get: (service) => ({ configEditor: editor, llm })[service],
     inject: (_services, bind) => bind({
       effect: (register) => register(),
       connection: { fetch: { register: (route) => routes.set(route.path, route.fetch) } },
@@ -39,8 +42,29 @@ function start(t) {
     )
     return [response.status, await response.json()]
   }
-  return { post, writes, upstream }
+  const summary = async () => {
+    const path = '/api/openkodo-usage/summary'
+    const response = await routes.get(path)(new Request('https://test.invalid' + path))
+    return response.json()
+  }
+  return { post, writes, upstream, summary }
 }
+
+test('summary only counts enabled chat models that the key can call', async (t) => {
+  // A file, not a directory: this read-only fixture cannot touch local DSH history.
+  const previous = process.env.DSH_HOME
+  process.env.DSH_HOME = fileURLToPath(import.meta.url)
+  t.after(() => {
+    if (previous === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = previous
+  })
+  const { summary, writes } = start(t, ['alpha', 'retired'])
+  const { models } = await summary()
+  assert.equal(models.chat, 2)
+  assert.equal(models.declared, 1)
+  assert.equal(models.rows.find(row => row.code === 'retired').state, 'extra')
+  assert.deepEqual(writes, [])
+})
 
 test('sync only edits the provider when the selected models are available', async (t) => {
   const { post, writes, upstream } = start(t)
