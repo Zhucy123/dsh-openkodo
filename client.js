@@ -270,6 +270,7 @@ window.__ModuleLoader__.load({
     'models.state.remove': '待停用',
     'models.billingSubscription': '订阅内',
     'models.billingWallet': '走余额',
+    'models.availabilityTip': '模型来自 OpenKodo API 返回的当前列表，具体是否可用未知，请以实际调用为准。「订阅内 / 走余额」为根据套餐规则、公开目录或实测经验做出的预测 / 实测归类，仅供参考，实际扣费以账单为准。',
     'models.visionYes': '支持图片',
     'models.visionNo': '仅文本',
     'models.selectAll': '全选',
@@ -477,6 +478,7 @@ window.__ModuleLoader__.load({
     'models.state.remove': 'To disable',
     'models.billingSubscription': 'In subscription',
     'models.billingWallet': 'Wallet balance',
+    'models.availabilityTip': 'Models come from the list returned by the OpenKodo API; whether each one is actually usable is unknown — real calls are authoritative. In subscription / Wallet balance labels are predictions from plan rules, published catalogues or measured experience, not a guarantee; actual charges on your bill prevail.',
     'models.visionYes': 'images',
     'models.visionNo': 'text only',
     'models.selectAll': 'Select all',
@@ -903,6 +905,17 @@ window.__ModuleLoader__.load({
     // changes what the reader is spending, so it carries the caution tone.
     '.oku-billing{flex:none;font-size:10px;padding:1px 6px;border-radius:999px;font-weight:500;white-space:nowrap;background:transparent;color:var(--dsw-alias-label-secondary,#57606a);border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.28))}',
     '.oku-billing-wallet{border-color:color-mix(in oklab,var(--dsw-alias-state-warn-primary,#d29922) 40%,transparent);background:color-mix(in oklab,var(--dsw-alias-state-warn-primary,#d29922) 12%,transparent);color:var(--dsw-alias-state-warn-label,#9a6700);font-weight:600}',
+    // The small “?” after the badges carries the caveat that availability and
+    // billing are readings of API/catalogue/usage data, not guarantees. The
+    // popover is CSS-only: hover or keyboard focus opens it, and only the card
+    // under the pointer is lifted above its neighbours so the bubble is not
+    // clipped behind the next row of the grid.
+    '.oku-model-card:has(.oku-tip:hover),.oku-model-card:has(.oku-tip:focus){z-index:20}',
+    '.oku-tip{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;box-sizing:border-box;border-radius:50%;border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.32));color:var(--dsw-alias-label-tertiary,#8b949e);font-size:10px;font-weight:650;line-height:1;cursor:help;user-select:none}',
+    '.oku-tip:hover,.oku-tip:focus{color:var(--dsw-alias-state-business-primary,#4176e6);border-color:color-mix(in oklab,var(--dsw-alias-state-business-primary,#4176e6) 55%,transparent);background:color-mix(in oklab,var(--dsw-alias-state-business-primary,#4176e6) 10%,transparent)}',
+    '.oku-tip:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#4176e6);outline-offset:1px}',
+    '.oku-tip-pop{display:none;position:absolute;top:calc(100% + 7px);right:0;z-index:30;width:max-content;max-width:min(260px,calc(100vw - 72px));box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.3));background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,#1f2328);font-size:11px;font-weight:400;line-height:1.55;text-align:left;white-space:normal;box-shadow:0 8px 24px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08);pointer-events:none}',
+    '.oku-tip:hover .oku-tip-pop,.oku-tip:focus .oku-tip-pop{display:block}',
     '.oku-model-rates{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;padding:5px 8px;border-radius:7px;background:var(--dsw-alias-bg-module-platform,rgba(127,127,127,.07));font-size:11px;line-height:1.35;font-variant-numeric:tabular-nums}',
     // Three legs, three cells: the faint label names the leg, the figure carries
     // the weight, so a column of cards reads as comparable numbers rather than
@@ -1854,7 +1867,17 @@ window.__ModuleLoader__.load({
                                     : null,
                                 row.vision
                                   ? h('span', { className: 'oku-cap' }, t('models.visionYes'))
-                                  : h('span', { className: 'oku-cap oku-cap-off' }, t('models.visionNo')))),
+                                  : h('span', { className: 'oku-cap oku-cap-off' }, t('models.visionNo')),
+                                // Availability and billing are best-effort readings of
+                                // the API/catalogue, not a guarantee; the ? carries the
+                                // caveat without crowding every card with body text.
+                                h('span', {
+                                  className: 'oku-tip', role: 'img', tabIndex: 0,
+                                  'aria-label': t('models.availabilityTip'),
+                                  // This trigger sits inside the card's <label>: keep a
+                                  // click on it from toggling the model's checkbox.
+                                  onClick: (event) => { event.preventDefault(); event.stopPropagation() },
+                                }, '?', h('span', { className: 'oku-tip-pop', 'aria-hidden': 'true' }, t('models.availabilityTip'))))),
                             h('div', { className: 'oku-model-rates' },
                               // Three legs as three cells: the reader compares the same
                               // leg across models down a column, which a single run-on

@@ -165,6 +165,32 @@ describe('模型卡片', () => {
     const text = ui.texts(ui.panelOf(state)).join(' ')
     assert.ok(text.includes('models.refreshedSummary'), 'the last-refresh line is rendered')
   })
+
+  it('模型标签后有 ? 悬浮提示：说明可用性未知，订阅/余额归类为预测或实测、以实际为准', () => {
+    const ui = harness()
+    const all = ui.nodes(ui.panelOf(state))
+    const cards = all.filter(n => String(n.props.className || '').includes('oku-model-card'))
+    assert.equal(cards.length, 2)
+    for (const card of cards) {
+      const tips = ui.nodes(card).filter(n => n.props.className === 'oku-tip')
+      assert.equal(tips.length, 1, 'each model card has one question-mark trigger')
+      const tip = tips[0]
+      assert.equal(tip.kids[0], '?')
+      assert.equal(tip.props.tabIndex, 0, 'the tip is keyboard focusable')
+      assert.equal(tip.props['aria-label'], 'models.availabilityTip')
+      const pop = tip.kids.find(kid => kid && kid.props && kid.props.className === 'oku-tip-pop')
+      assert.ok(pop, 'the hover panel is rendered inside the trigger')
+      assert.equal(pop.props.children, 'models.availabilityTip')
+      let prevented = false
+      tip.props.onClick({ preventDefault() { prevented = true }, stopPropagation() {} })
+      assert.equal(prevented, true, 'clicking ? inside the label must not toggle the checkbox')
+    }
+    const src = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+    const copies = src.match(/'models\.availabilityTip': '[^']*'/g) || []
+    assert.equal(copies.length, 2, 'both zh and en dictionaries carry the caveat')
+    assert.ok(copies.some(line => /API/.test(line) && /实际调用/.test(line) && /订阅内/.test(line) && /账单/.test(line)))
+    assert.ok(copies.some(line => /API/.test(line) && /real calls/.test(line) && /In subscription/.test(line)))
+  })
 })
 
 describe('model selection through the panel slot', () => {
