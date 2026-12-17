@@ -422,3 +422,87 @@ describe('model selection through the panel slot', () => {
     assert.equal(after.keyRevision, 1)
   })
 })
+
+describe('detail panel tabs', () => {
+  const open = (ui) => ({ ...ui.controller.getSnapshot(), panelOpen: true, data: DATA })
+
+  it('groups the panel into accessible tabs with overview selected first', () => {
+    const ui = harness()
+    const tree = ui.panelOf(open(ui))
+    const nodes = ui.nodes(tree)
+    const tabs = nodes.filter(n => n.props.role === 'tab')
+    assert.deepEqual(tabs.map(t => t.props.children), ['tab.overview', 'tab.models', 'tab.account', 'tab.appearance', 'tab.about'])
+    assert.deepEqual(tabs.map(t => t.props['aria-selected']), [true, false, false, false, false])
+    assert.ok(tabs.every(t => t.props.type === 'button'))
+    assert.equal(tabs[0].props.tabIndex, 0)
+    assert.ok(tabs.slice(1).every(t => t.props.tabIndex === -1), 'roving tabindex keeps one tab in the tab order')
+    const tablist = nodes.find(n => n.props.role === 'tablist')
+    assert.equal(tablist.props['aria-label'], 'tabs.label')
+    const panels = nodes.filter(n => n.props.role === 'tabpanel')
+    assert.equal(panels.length, 5)
+    for (const panel of panels) {
+      assert.equal(panel.props.hidden, panel.props.id !== 'oku-tabpanel-overview')
+      assert.equal(panel.props['aria-labelledby'], panel.props.id.replace('oku-tabpanel-', 'oku-tab-'))
+    }
+    const textOf = (id) => ui.texts(panels.find(p => p.props.id === 'oku-tabpanel-' + id)).join(' ')
+    assert.match(textOf('overview'), /windows\.title/)
+    assert.match(textOf('overview'), /trend\.title/)
+    assert.match(textOf('overview'), /guard\.title/)
+    assert.doesNotMatch(textOf('overview'), /models\.parityTitle/)
+    assert.match(textOf('models'), /models\.parityTitle/)
+    assert.match(textOf('models'), /models\.title/)
+    assert.match(textOf('account'), /key\.section/)
+    assert.match(textOf('appearance'), /panel\.placement/)
+    assert.match(textOf('about'), /misc\.boundary/)
+    const src = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+    assert.ok(src.includes('.oku-tabpanel[hidden]{display:none}'), 'hidden tab panels are really hidden by CSS')
+  })
+
+  it('switches tabs on click and exposes only the selected panel', () => {
+    const ui = harness()
+    const draw = () => ui.nodes(ui.panelOf(open(ui)))
+    const click = (name) => {
+      draw().find(n => n.props.role === 'tab' && n.props.id === 'oku-tab-' + name).props.onClick()
+      return draw()
+    }
+    let nodes = click('models')
+    assert.equal(nodes.find(n => n.props.id === 'oku-tab-models').props['aria-selected'], true)
+    assert.equal(nodes.find(n => n.props.id === 'oku-tab-overview').props['aria-selected'], false)
+    assert.equal(nodes.find(n => n.props.id === 'oku-tabpanel-models').props.hidden, false)
+    assert.equal(nodes.find(n => n.props.id === 'oku-tabpanel-overview').props.hidden, true)
+    nodes = click('account')
+    assert.equal(nodes.find(n => n.props.id === 'oku-tabpanel-account').props.hidden, false)
+    assert.equal(nodes.find(n => n.props.id === 'oku-tabpanel-models').props.hidden, true)
+    nodes = click('overview')
+    assert.equal(nodes.find(n => n.props.id === 'oku-tabpanel-overview').props.hidden, false)
+  })
+
+  it('moves between tabs with ArrowLeft/ArrowRight/Home/End and wraps focus', () => {
+    const ui = harness()
+    const draw = () => ui.panelOf(open(ui))
+    const active = () => ui.nodes(draw()).find(n => n.props.role === 'tab' && n.props['aria-selected']).props.id
+    let prevented = 0
+    const press = (key) => {
+      const tab = ui.nodes(draw()).find(n => n.props.role === 'tab' && n.props['aria-selected'])
+      tab.props.onKeyDown({ key, preventDefault() { prevented += 1 } })
+    }
+    press('ArrowRight')
+    assert.equal(active(), 'oku-tab-models')
+    press('ArrowRight')
+    assert.equal(active(), 'oku-tab-account')
+    press('ArrowLeft')
+    assert.equal(active(), 'oku-tab-models')
+    press('End')
+    assert.equal(active(), 'oku-tab-about')
+    press('ArrowRight')
+    assert.equal(active(), 'oku-tab-overview', 'ArrowRight wraps from the last tab to the first')
+    press('ArrowLeft')
+    assert.equal(active(), 'oku-tab-about', 'ArrowLeft wraps from the first tab to the last')
+    press('Home')
+    assert.equal(active(), 'oku-tab-overview')
+    assert.equal(prevented, 7)
+    press('a')
+    assert.equal(active(), 'oku-tab-overview', 'unrelated keys leave the active tab alone')
+    assert.equal(prevented, 7)
+  })
+})

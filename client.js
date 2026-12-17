@@ -123,6 +123,15 @@ window.__ModuleLoader__.load({
     'panel.included': '套餐总额',
     'panel.plan': '套餐',
     'panel.account': '账号',
+    'tabs.label': '面板分区',
+    'tab.overview': '概览',
+    'tab.models': '模型',
+    'tab.account': '账号',
+    'tab.appearance': '外观',
+    'tab.about': '关于',
+    'appearance.themeNote': '配色跟随 DSH 主题，自动适配明暗模式。',
+    'about.description': 'OpenKodo 额度与模型面板：查看余额、额度窗口和用量，并管理 openkodo 模型路由。',
+    'about.privacy': 'API Key 只留在 Host 侧；浏览器只接收换算后的数值与脱敏账号信息，用量历史仅保存在本机。',
     'panel.placement': '入口显示位置',
     'panel.placementDock': '输入框上方',
     'panel.placementSidebar': '侧边栏底部',
@@ -331,6 +340,15 @@ window.__ModuleLoader__.load({
     'panel.included': 'Plan quota',
     'panel.plan': 'Plan',
     'panel.account': 'Account',
+    'tabs.label': 'Panel sections',
+    'tab.overview': 'Overview',
+    'tab.models': 'Models',
+    'tab.account': 'Account',
+    'tab.appearance': 'Appearance',
+    'tab.about': 'About',
+    'appearance.themeNote': 'Colors follow the DSH theme and adapt to light and dark mode automatically.',
+    'about.description': 'OpenKodo usage and model panel: balances, quota windows, usage, and the openkodo model route.',
+    'about.privacy': 'The API key stays on the Host; the browser only receives derived numbers and masked account info. Usage history is stored locally.',
     'panel.placement': 'Entry placement',
     'panel.placementDock': 'Above composer',
     'panel.placementSidebar': 'Sidebar foot',
@@ -771,6 +789,17 @@ window.__ModuleLoader__.load({
     '.oku-btn-sm{min-block-size:24px;padding:3px 9px;font-size:11px;border-radius:7px}',
     '.oku-btn-primary{background:var(--dsw-alias-state-business-primary,#4176e6);border-color:transparent;color:#fff}',
     '.oku-btn-primary:hover:not(:disabled){background:color-mix(in oklab,var(--dsw-alias-state-business-primary,#4176e6) 88%,#000);border-color:transparent}',
+    // Tabs keep the growing panel scannable: overview numbers stay first, model
+    // management and account controls get their own pages instead of one long scroll.
+    '.oku-tabs{display:flex;align-items:center;gap:2px;flex:none;padding:4px 20px 0;border-bottom:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.18));background:var(--dsw-alias-bg-layer-1,#fff);overflow-x:auto;scrollbar-width:none}',
+    '.oku-tabs::-webkit-scrollbar{display:none}',
+    '.oku-tab{position:relative;flex:none;border:0;border-radius:7px 7px 0 0;background:transparent;padding:7px 12px 8px;color:var(--dsw-alias-label-secondary,#57606a);font-size:12px;font-weight:550;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background .12s ease,color .12s ease}',
+    '.oku-tab:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08));color:var(--dsw-alias-label-primary,#1f2328)}',
+    '.oku-tab:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#4176e6);outline-offset:-2px}',
+    '.oku-tab.is-active{color:var(--dsw-alias-state-business-primary,#4176e6);font-weight:650}',
+    '.oku-tab.is-active::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--dsw-alias-state-business-primary,#4176e6)}',
+    '.oku-tabpanel{display:flex;flex-direction:column;gap:20px;min-width:0}',
+    '.oku-tabpanel[hidden]{display:none}',
     '.oku-body{padding:18px 20px 22px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;display:flex;flex-direction:column;gap:20px}',
 
     // Overview Bento Grid (Hero Balance + Calls Estimate)
@@ -976,7 +1005,7 @@ window.__ModuleLoader__.load({
     // Responsive container queries & viewport fallbacks
     '@container oku-panel (max-width:640px){.oku-overview{grid-template-columns:minmax(0,1fr)}.oku-windows-grid{grid-template-columns:minmax(0,1fr)}.oku-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.oku-trend-main{grid-template-columns:minmax(0,1fr)}.oku-models-grid{grid-template-columns:minmax(0,1fr)}.oku-parity-list{grid-template-columns:minmax(0,1fr)}}',
     '@container oku-panel (max-width:640px){.oku-model-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto}.oku-search-input{min-width:0;width:100%;box-sizing:border-box}.oku-filter-group,.oku-selection{grid-column:1/-1}.oku-filter-btn{flex:1 0 auto}.oku-model-card,.oku-parity-check{scroll-margin-block:165px 130px}}',
-    '@container oku-panel (max-width:420px){.oku-head{gap:6px;padding-inline:12px}.oku-head-actions .oku-btn{padding-inline:8px}.oku-title{font-size:14px;line-height:1.25;white-space:normal}.oku-body{padding-inline:12px}.oku-sync-row .oku-btn{white-space:normal;padding-inline:7px}.oku-parity-actions{gap:4px}.oku-parity-actions .oku-btn{padding-inline:7px}.oku-stats{grid-template-columns:minmax(0,1fr)}.oku-status-pill{display:none}.oku-mini{grid-template-columns:minmax(72px,110px) minmax(0,1fr) auto}}',
+    '@container oku-panel (max-width:420px){.oku-head{gap:6px;padding-inline:12px}.oku-tabs{padding-inline:12px}.oku-head-actions .oku-btn{padding-inline:8px}.oku-title{font-size:14px;line-height:1.25;white-space:normal}.oku-body{padding-inline:12px}.oku-sync-row .oku-btn{white-space:normal;padding-inline:7px}.oku-parity-actions{gap:4px}.oku-parity-actions .oku-btn{padding-inline:7px}.oku-stats{grid-template-columns:minmax(0,1fr)}.oku-status-pill{display:none}.oku-mini{grid-template-columns:minmax(72px,110px) minmax(0,1fr) auto}}',
     '@media (max-height:540px){.oku-model-toolbar,.oku-sync-dock{position:static}}',
     '@media (max-width:520px){.oku-bars{display:none}.oku-backdrop{padding:10px}.oku-panel{max-height:92dvh}}',
     '@media (prefers-reduced-motion:reduce){.oku-chip,.oku-foot,.oku-foot-block,.oku-btn,.oku-fill,.oku-model-card,.oku-seg-btn,.oku-filter-btn{transition:none}}',
@@ -1967,6 +1996,8 @@ window.__ModuleLoader__.load({
     const [modelQuery, setModelQuery] = React.useState('')
     const [modelFilter, setModelFilter] = React.useState('all')
     const [modelSort, setModelSort] = React.useState('name')
+    const PANEL_TABS = ['overview', 'models', 'account', 'appearance', 'about']
+    const [tab, setTab] = React.useState('overview')
     const panelRef = React.useRef(null)
     const closeRef = React.useRef(null)
 
@@ -2332,6 +2363,7 @@ window.__ModuleLoader__.load({
     const credManageRow = !configured || keyNeeded ? null : h('div', { className: 'oku-placement-row' },
       h('h3', { className: 'oku-section-title' }, t('key.section')),
       h('div', { className: 'oku-cred-meta' },
+        accountLabel === null ? null : h('span', { className: 'oku-meta-pill' }, accountLabel),
         keySourceLabel === null ? null : h('span', { className: 'oku-meta-pill' }, keySourceLabel),
         h('button', {
           type: 'button',
@@ -2339,6 +2371,27 @@ window.__ModuleLoader__.load({
           'aria-expanded': showKeyForm,
           onClick: () => setShowKeyForm(v => { const next = !v; if (!next) setDraftKey(''); return next }),
         }, showKeyForm ? t('key.hideManage') : t('key.manage'))))
+
+    const onTabKeyDown = (event, index) => {
+      const lastIndex = PANEL_TABS.length - 1
+      let next = null
+      if (event.key === 'ArrowRight') next = index === lastIndex ? 0 : index + 1
+      else if (event.key === 'ArrowLeft') next = index === 0 ? lastIndex : index - 1
+      else if (event.key === 'Home') next = 0
+      else if (event.key === 'End') next = lastIndex
+      if (next === null) return
+      event.preventDefault()
+      const key = PANEL_TABS[next]
+      setTab(key)
+      if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+        const node = document.getElementById('oku-tab-' + key)
+        if (node && typeof node.focus === 'function') node.focus()
+      }
+    }
+    const tabPanelProps = (key) => ({
+      key, id: 'oku-tabpanel-' + key, role: 'tabpanel', 'aria-labelledby': 'oku-tab-' + key,
+      className: 'oku-tabpanel', hidden: tab !== key,
+    })
 
     return h('div', {
       className: 'oku-backdrop',
@@ -2355,33 +2408,53 @@ window.__ModuleLoader__.load({
               onClick: () => { void controller.refresh() },
             }, state.refreshing ? t('panel.refreshing') : t('panel.refresh')),
             h('button', { type: 'button', className: 'oku-btn', ref: closeRef, onClick: () => controller.closePanel() }, t('panel.close')))),
+        h('div', { className: 'oku-tabs', role: 'tablist', 'aria-label': t('tabs.label') },
+          PANEL_TABS.map((key, index) => h('button', {
+            key, id: 'oku-tab-' + key, type: 'button', role: 'tab',
+            className: 'oku-tab' + (tab === key ? ' is-active' : ''),
+            'aria-selected': tab === key,
+            'aria-controls': 'oku-tabpanel-' + key,
+            tabIndex: tab === key ? 0 : -1,
+            onClick: () => setTab(key),
+            onKeyDown: (event) => onTabKeyDown(event, index),
+          }, t('tab.' + key)))),
         h('div', { className: 'oku-body' },
           keyNeeded ? keyBlock : null,
           alerts,
-          overviewBlock,
-          snapshot === null ? null : h('div', { className: 'oku-section' },
-            h('h3', { className: 'oku-section-title' }, t('windows.title')),
-            h('div', { className: 'oku-windows-grid' }, windowNodes)),
-          stats === null ? null : h('div', { className: 'oku-section' },
-            h('h3', { className: 'oku-section-title' }, t('usage.title')),
-            stats),
-          trendBlock,
-          snapshot === null ? null : h('div', { className: 'oku-section' },
-            h('h3', { className: 'oku-section-title' }, t('guard.title')),
-            guardRows.length === 0
-              ? h('div', { className: 'oku-callout' }, t('guard.none'))
-              : h('div', { className: 'oku-card oku-guard-card' }, guardRows)),
-          h('div', { className: 'oku-section' },
-            h('h3', { className: 'oku-section-title' }, t('models.parityTitle')),
-            parityBlock),
-          h('div', { className: 'oku-section' },
-            h('h3', { className: 'oku-section-title' }, t('models.title')),
-            modelsSection),
-          h('div', { className: 'oku-footer-bar' },
-            placementBlock,
-            credManageRow,
-            !keyNeeded && showKeyForm ? keyBlock : null,
-            h('div', { className: 'oku-note' }, t('misc.boundary'))))))
+          h('div', tabPanelProps('overview'),
+            overviewBlock,
+            snapshot === null ? null : h('div', { className: 'oku-section' },
+              h('h3', { className: 'oku-section-title' }, t('windows.title')),
+              h('div', { className: 'oku-windows-grid' }, windowNodes)),
+            stats === null ? null : h('div', { className: 'oku-section' },
+              h('h3', { className: 'oku-section-title' }, t('usage.title')),
+              stats),
+            trendBlock,
+            snapshot === null ? null : h('div', { className: 'oku-section' },
+              h('h3', { className: 'oku-section-title' }, t('guard.title')),
+              guardRows.length === 0
+                ? h('div', { className: 'oku-callout' }, t('guard.none'))
+                : h('div', { className: 'oku-card oku-guard-card' }, guardRows))),
+          h('div', tabPanelProps('models'),
+            h('div', { className: 'oku-section' },
+              h('h3', { className: 'oku-section-title' }, t('models.parityTitle')),
+              parityBlock),
+            h('div', { className: 'oku-section' },
+              h('h3', { className: 'oku-section-title' }, t('models.title')),
+              modelsSection)),
+          h('div', tabPanelProps('account'),
+            keyNeeded ? null : h('div', { className: 'oku-section' },
+              credManageRow,
+              showKeyForm ? keyBlock : null)),
+          h('div', tabPanelProps('appearance'),
+            h('div', { className: 'oku-card' }, placementBlock),
+            h('div', { className: 'oku-note' }, t('appearance.themeNote'))),
+          h('div', tabPanelProps('about'),
+            h('div', { className: 'oku-card' },
+              h('div', { className: 'oku-hero-label' }, t('panel.title')),
+              h('div', { className: 'oku-note' }, t('about.description')),
+              h('div', { className: 'oku-note' }, t('about.privacy')),
+              h('div', { className: 'oku-callout' }, t('misc.boundary')))))))
   }
 
   /**
