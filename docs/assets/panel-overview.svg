@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760" role="img" aria-label="OpenKodo 概览标签页示意图：余额、剩余调用次数估算、套餐窗口和用量趋势">
+<defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.13"/></filter></defs>
+<rect x="0" y="0" width="1100" height="760" rx="0" fill="#edf0f5" stroke="none" stroke-width="1"/>
+<rect x="30" y="24" width="1040" height="712" rx="18" fill="#ffffff" stroke="#d5dbe5" stroke-width="1" filter="url(#shadow)"/>
+<rect x="54" y="47" width="30" height="30" rx="9" fill="#08090A" stroke="none" stroke-width="1"/>
+<text x="69" y="69" fill="#F4F1EA" font-size="18" font-weight="750" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">K</text>
+<circle cx="79" cy="54" r="3.2" fill="#FF6A3D" stroke="none" stroke-width="1"/>
+<text x="94" y="68" fill="#1f2328" font-size="17" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">OpenKodo 额度总览</text>
+<rect x="752" y="50" width="142" height="24" rx="12" fill="#edf7ef" stroke="#cfe9d6" stroke-width="1"/>
+<circle cx="768" cy="62" r="3.5" fill="#2da44e" stroke="none" stroke-width="1"/>
+<text x="778" y="66" fill="#2a7a43" font-size="11" font-weight="500" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">更新于 10:24</text>
+<rect x="906" y="48" width="56" height="28" rx="7" fill="#ffffff" stroke="#d6dce5" stroke-width="1"/><text x="934" y="65.96" fill="#1f2328" font-size="11" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">刷新</text>
+<rect x="970" y="48" width="56" height="28" rx="7" fill="#ffffff" stroke="#d6dce5" stroke-width="1"/><text x="998" y="65.96" fill="#1f2328" font-size="11" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">关闭</text>
+<line x1="54" y1="94" x2="1046" y2="94" stroke="#e6e9ef" stroke-width="1" stroke-linecap="round"/>
+<text x="58" y="130" fill="#2f6fe4" font-size="13" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">概览</text>
+<rect x="56" y="139" width="30" height="3" rx="1.5" fill="#2f6fe4" stroke="none" stroke-width="1"/>
+<text x="114" y="130" fill="#57606a" font-size="13" font-weight="500" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">模型</text>
+<text x="170" y="130" fill="#57606a" font-size="13" font-weight="500" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">账号</text>
+<text x="226" y="130" fill="#57606a" font-size="13" font-weight="500" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">外观</text>
+<text x="282" y="130" fill="#57606a" font-size="13" font-weight="500" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">关于</text>
+<line x1="54" y1="145" x2="1046" y2="145" stroke="#e6e9ef" stroke-width="1" stroke-linecap="round"/>
+<rect x="54" y="168" width="510" height="160" rx="13" fill="#f8fbff" stroke="#cddbf3" stroke-width="1"/>
+<text x="76" y="198" fill="#57606a" font-size="12" font-weight="600" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">可用余额</text>
+<rect x="460" y="180" width="58" height="22" rx="11" fill="#eaf1ff" stroke="#c9d9f5" stroke-width="1"/><text x="489" y="194.96" fill="#2f6fe4" font-size="11" font-weight="600" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">套餐 Go</text>
+<text x="76" y="244" fill="#1f2328" font-size="38" font-weight="750" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">$93.59</text>
+<rect x="76" y="278" width="107" height="23" rx="11.5" fill="#eef2f7" stroke="none" stroke-width="1"/><text x="129.5" y="293.28" fill="#57606a" font-size="10.5" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">套餐总额 $100.00</text>
+<rect x="190" y="278" width="139" height="23" rx="11.5" fill="#eef2f7" stroke="none" stroke-width="1"/><text x="259.5" y="293.28" fill="#57606a" font-size="10.5" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">账号 s***@example.com</text>
+<rect x="336" y="278" width="125" height="23" rx="11.5" fill="#eef2f7" stroke="none" stroke-width="1"/><text x="398.5" y="293.28" fill="#57606a" font-size="10.5" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">凭据来源：本机凭据库</text>
+<rect x="582" y="168" width="464" height="160" rx="13" fill="#ffffff" stroke="#d9dfe8" stroke-width="1"/>
+<text x="604" y="198" fill="#57606a" font-size="12" font-weight="600" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">剩余可调用次数估算</text>
+<rect x="866" y="182" width="160" height="24" rx="6" fill="#eef2f7" stroke="none" stroke-width="1"/>
+<rect x="866" y="182" width="53" height="24" rx="6" fill="#ffffff" stroke="#d6dce5" stroke-width="1"/>
+<text x="892" y="198" fill="#57606a" font-size="10.5" font-weight="400" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">聊天</text>
+<text x="946" y="198" fill="#1f2328" font-size="10.5" font-weight="650" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">编码</text>
+<text x="1002" y="198" fill="#57606a" font-size="10.5" font-weight="400" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">Agent</text>
+<text x="604" y="244" fill="#1f2328" font-size="28" font-weight="750" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">约 1,280 次</text>
+<rect x="884" y="224" width="94" height="24" rx="12" fill="#eaf1ff" stroke="#c9d9f5" stroke-width="1"/><text x="931" y="239.78" fill="#2f6fe4" font-size="10.5" font-weight="550" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">瓶颈：本月账期</text>
+<text x="604" y="282" fill="#6b7686" font-size="11.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">编码画像 · 单次约 $0.0520</text>
+<text x="604" y="304" fill="#6b7686" font-size="11.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">参考模型：GPT 6.2 Astra ▾</text>
+<text x="54" y="356" fill="#57606a" font-size="13" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" letter-spacing="0.3">套餐周期额度</text>
+<rect x="54" y="368" width="321" height="126" rx="12" fill="#ffffff" stroke="#d9dfe8" stroke-width="1"/>
+<text x="70" y="398" fill="#57606a" font-size="12.5" font-weight="600" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">5 小时窗口</text>
+<text x="359" y="400" fill="#3b7dd8" font-size="14" font-weight="700" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">13%</text>
+<rect x="70" y="412" width="289" height="7" rx="3.5" fill="#e9edf2" stroke="none" stroke-width="1"/>
+<rect x="70" y="412" width="38" height="7" rx="3.5" fill="#3b7dd8" stroke="none" stroke-width="1"/>
+<text x="70" y="444" fill="#57606a" font-size="11.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">已用 $3.20</text>
+<text x="359" y="444" fill="#57606a" font-size="11.5" font-weight="400" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">限额 $25.00</text>
+<text x="70" y="470" fill="#8b95a5" font-size="11.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">剩余 $21.80 · 重置 2 小时 14 分</text>
+<rect x="389" y="368" width="321" height="126" rx="12" fill="#ffffff" stroke="#d9dfe8" stroke-width="1"/>
+<text x="405" y="398" fill="#57606a" font-size="12.5" font-weight="600" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">7 天窗口</text>
+<text x="694" y="400" fill="#d29922" font-size="14" font-weight="700" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">47%</text>
+<rect x="405" y="412" width="289" height="7" rx="3.5" fill="#e9edf2" stroke="none" stroke-width="1"/>
+<rect x="405" y="412" width="136" height="7" rx="3.5" fill="#d29922" stroke="none" stroke-width="1"/>
+<text x="405" y="444" fill="#57606a" font-size="11.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">已用 $23.40</text>
+<text x="694" y="444" fill="#57606a" font-size="11.5" font-weight="400" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">限额 $50.00</text>
+<text x="405" y="470" fill="#8b95a5" font-size="11.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">剩余 $26.60 · 重置 5 天 8 小时</text>
+<rect x="724" y="368" width="321" height="126" rx="12" fill="#ffffff" stroke="#d9dfe8" stroke-width="1"/>
+<text x="740" y="398" fill="#57606a" font-size="12.5" font-weight="600" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">本月账期</text>
+<text x="1029" y="400" fill="#d29922" font-size="14" font-weight="700" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">72%</text>
+<rect x="740" y="412" width="289" height="7" rx="3.5" fill="#e9edf2" stroke="none" stroke-width="1"/>
+<rect x="740" y="412" width="208" height="7" rx="3.5" fill="#d29922" stroke="none" stroke-width="1"/>
+<text x="740" y="444" fill="#57606a" font-size="11.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">已用 $72.00</text>
+<text x="1029" y="444" fill="#57606a" font-size="11.5" font-weight="400" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">限额 $100.00</text>
+<text x="740" y="470" fill="#8b95a5" font-size="11.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">剩余 $28.00 · 重置 15 天</text>
+<text x="54" y="534" fill="#57606a" font-size="13" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" letter-spacing="0.3">近 30 天用量</text>
+<rect x="54" y="546" width="239" height="80" rx="11" fill="#ffffff" stroke="#d9dfe8" stroke-width="1"/>
+<text x="68" y="568" fill="#8b95a5" font-size="11" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">花费</text>
+<text x="68" y="595" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">$31.90</text>
+<text x="68" y="614" fill="#8b95a5" font-size="10" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">近 30 天累计</text>
+<rect x="305" y="546" width="239" height="80" rx="11" fill="#ffffff" stroke="#d9dfe8" stroke-width="1"/>
+<text x="319" y="568" fill="#8b95a5" font-size="11" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">请求</text>
+<text x="319" y="595" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">1,284</text>
+<text x="319" y="614" fill="#8b95a5" font-size="10" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">成功 1,263 · 失败 21 · 成功率 98.4%</text>
+<rect x="556" y="546" width="239" height="80" rx="11" fill="#ffffff" stroke="#d9dfe8" stroke-width="1"/>
+<text x="570" y="568" fill="#8b95a5" font-size="11" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">Token</text>
+<text x="570" y="595" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">18.6M</text>
+<text x="570" y="614" fill="#8b95a5" font-size="10" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">输入 16.9M · 输出 1.7M</text>
+<rect x="807" y="546" width="239" height="80" rx="11" fill="#ffffff" stroke="#d9dfe8" stroke-width="1"/>
+<text x="821" y="568" fill="#8b95a5" font-size="11" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">缓存命中</text>
+<text x="821" y="595" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">72.4%</text>
+<text x="821" y="614" fill="#8b95a5" font-size="10" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">缓存读 11.2M · 写入 1.8M</text>
+<rect x="54" y="640" width="992" height="74" rx="11" fill="#ffffff" stroke="#d9dfe8" stroke-width="1"/>
+<text x="72" y="666" fill="#57606a" font-size="11.5" font-weight="600" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">近 30 天余额趋势</text>
+<text x="72" y="690" fill="#8b95a5" font-size="10.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">今日已用 $1.20 · 记录期内累计 $31.90</text>
+<polyline points="420,696 470,690 520,694 570,682 620,686 670,674 720,680 770,668 820,672 870,660 920,664 970,652 1020,650" fill="none" stroke="#3b7dd8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1020" cy="650" r="3.5" fill="#3b7dd8" stroke="none" stroke-width="1"/>
+</svg>

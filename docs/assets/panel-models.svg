@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640" role="img" aria-label="模型标签页示意图：模型卡片、状态标签与 ? 悬浮说明">
+<defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.13"/></filter><filter id="tipshadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.18"/></filter></defs>
+<rect x="0" y="0" width="1100" height="640" rx="0" fill="#edf0f5" stroke="none" stroke-width="1"/>
+<rect x="30" y="24" width="1040" height="592" rx="18" fill="#ffffff" stroke="#d5dbe5" stroke-width="1" filter="url(#shadow)"/>
+<rect x="54" y="47" width="30" height="30" rx="9" fill="#08090A" stroke="none" stroke-width="1"/>
+<text x="69" y="69" fill="#F4F1EA" font-size="18" font-weight="750" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">K</text>
+<circle cx="79" cy="54" r="3.2" fill="#FF6A3D" stroke="none" stroke-width="1"/>
+<text x="94" y="68" fill="#1f2328" font-size="17" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">OpenKodo 额度总览</text>
+<rect x="752" y="50" width="142" height="24" rx="12" fill="#edf7ef" stroke="#cfe9d6" stroke-width="1"/>
+<circle cx="768" cy="62" r="3.5" fill="#2da44e" stroke="none" stroke-width="1"/>
+<text x="778" y="66" fill="#2a7a43" font-size="11" font-weight="500" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">更新于 10:24</text>
+<rect x="906" y="48" width="56" height="28" rx="7" fill="#ffffff" stroke="#d6dce5" stroke-width="1"/><text x="934" y="65.96" fill="#1f2328" font-size="11" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">刷新</text>
+<rect x="970" y="48" width="56" height="28" rx="7" fill="#ffffff" stroke="#d6dce5" stroke-width="1"/><text x="998" y="65.96" fill="#1f2328" font-size="11" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">关闭</text>
+<line x1="54" y1="94" x2="1046" y2="94" stroke="#e6e9ef" stroke-width="1" stroke-linecap="round"/>
+<text x="58" y="130" fill="#57606a" font-size="13" font-weight="500" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">概览</text>
+<text x="114" y="130" fill="#2f6fe4" font-size="13" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">模型</text>
+<rect x="112" y="139" width="30" height="3" rx="1.5" fill="#2f6fe4" stroke="none" stroke-width="1"/>
+<text x="170" y="130" fill="#57606a" font-size="13" font-weight="500" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">账号</text>
+<text x="226" y="130" fill="#57606a" font-size="13" font-weight="500" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">外观</text>
+<text x="282" y="130" fill="#57606a" font-size="13" font-weight="500" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">关于</text>
+<line x1="54" y1="145" x2="1046" y2="145" stroke="#e6e9ef" stroke-width="1" stroke-linecap="round"/>
+<text x="54" y="188" fill="#1f2328" font-size="15" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">模型选择器配置</text>
+<text x="210" y="188" fill="#2a7a43" font-size="12" font-weight="600" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">已启用 5 / 5 个对话模型</text>
+<rect x="930" y="168" width="116" height="30" rx="7" fill="#ffffff" stroke="#d6dce5" stroke-width="1"/><text x="988" y="187.32" fill="#1f2328" font-size="12" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">刷新官网目录</text>
+<text x="54" y="218" fill="#8b95a5" font-size="11.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">批量操作只影响当前结果。保存时会写入所有已选模型，包括筛选隐藏的模型。</text>
+<rect x="54" y="230" width="232" height="32" rx="8" fill="#ffffff" stroke="#d6dce5" stroke-width="1"/>
+<circle cx="72" cy="245" r="5.5" fill="none" stroke="#8b95a5" stroke-width="1.5"/>
+<line x1="76" y1="249" x2="80" y2="253" stroke="#8b95a5" stroke-width="1.5" stroke-linecap="round"/>
+<text x="90" y="251" fill="#98a2b3" font-size="11.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">搜索模型名称或 ID…</text>
+<rect x="296" y="230" width="116" height="32" rx="8" fill="#ffffff" stroke="#d6dce5" stroke-width="1"/>
+<text x="310" y="251" fill="#57606a" font-size="11.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">按名称 ▾</text>
+<rect x="424" y="234" width="42" height="25" rx="12.5" fill="#eaf1ff" stroke="#c9d9f5" stroke-width="1"/><text x="445" y="250.46" fill="#2f6fe4" font-size="11" font-weight="650" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">全部</text>
+<rect x="472" y="234" width="53" height="25" rx="12.5" fill="#ffffff" stroke="#d6dce5" stroke-width="1"/><text x="498.5" y="250.46" fill="#57606a" font-size="11" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">已启用</text>
+<rect x="531" y="234" width="53" height="25" rx="12.5" fill="#ffffff" stroke="#d6dce5" stroke-width="1"/><text x="557.5" y="250.46" fill="#57606a" font-size="11" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">未启用</text>
+<rect x="590" y="234" width="64" height="25" rx="12.5" fill="#ffffff" stroke="#d6dce5" stroke-width="1"/><text x="622" y="250.46" fill="#57606a" font-size="11" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">支持图片</text>
+<text x="1046" y="251" fill="#57606a" font-size="11" font-weight="400" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">已选 2 · 显示 2 / 2</text>
+<rect x="54" y="282" width="488" height="142" rx="12" fill="#f7faff" stroke="#c4d8f5" stroke-width="1"/>
+<rect x="70" y="297" width="16" height="16" rx="4" fill="#2f6fe4" stroke="none" stroke-width="1"/>
+<path d="M 74 305 l 3.5 4 l 6.5 -8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="94" y="311" fill="#1f2328" font-size="14" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">GLM-5.3 Flash</text>
+<rect x="444" y="296" width="62" height="22" rx="11" fill="#ffffff" stroke="#d6dce5" stroke-width="1"/>
+<text x="475" y="311" fill="#57606a" font-size="10.5" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">支持图片</text>
+<rect x="387" y="296" width="52" height="22" rx="11" fill="#eef2f7" stroke="none" stroke-width="1"/>
+<text x="413" y="311" fill="#57606a" font-size="10.5" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">订阅内</text>
+<rect x="330" y="296" width="52" height="22" rx="11" fill="#e6f4ea" stroke="none" stroke-width="1"/>
+<text x="356" y="311" fill="#2a7a43" font-size="10.5" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">已启用</text>
+<circle cx="520" cy="307" r="8.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="520" y="311" fill="#57606a" font-size="11" font-weight="700" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">?</text>
+<rect x="68" y="332" width="460" height="28" rx="7" fill="#eef2f7" stroke="none" stroke-width="1"/>
+<text x="78" y="351" fill="#8b95a5" font-size="10.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">输入</text>
+<text x="102" y="351" fill="#1f2328" font-size="11.5" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">0.15</text>
+<text x="172" y="351" fill="#8b95a5" font-size="10.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">缓存</text>
+<text x="196" y="351" fill="#1f2328" font-size="11.5" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">0.03</text>
+<text x="266" y="351" fill="#8b95a5" font-size="10.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">输出</text>
+<text x="290" y="351" fill="#1f2328" font-size="11.5" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">0.5</text>
+<text x="70" y="381" fill="#57606a" font-size="11" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">上下文 1,000,000  ·  最大输出 131,072</text>
+<text x="70" y="404" fill="#8b95a5" font-size="11" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">思考档位：low / medium / high</text>
+<rect x="558" y="282" width="488" height="142" rx="12" fill="#f7faff" stroke="#c4d8f5" stroke-width="1"/>
+<rect x="574" y="297" width="16" height="16" rx="4" fill="#2f6fe4" stroke="none" stroke-width="1"/>
+<path d="M 578 305 l 3.5 4 l 6.5 -8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="598" y="311" fill="#1f2328" font-size="14" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">GPT 6.1 Terra</text>
+<rect x="948" y="296" width="62" height="22" rx="11" fill="#ffffff" stroke="#d6dce5" stroke-width="1"/>
+<text x="979" y="311" fill="#57606a" font-size="10.5" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">支持图片</text>
+<rect x="891" y="296" width="52" height="22" rx="11" fill="#fbf0dc" stroke="none" stroke-width="1"/>
+<text x="917" y="311" fill="#9a6700" font-size="10.5" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">走余额</text>
+<rect x="834" y="296" width="52" height="22" rx="11" fill="#e6f4ea" stroke="none" stroke-width="1"/>
+<text x="860" y="311" fill="#2a7a43" font-size="10.5" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">已启用</text>
+<circle cx="1024" cy="307" r="8.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1024" y="311" fill="#57606a" font-size="11" font-weight="700" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">?</text>
+<rect x="572" y="332" width="460" height="28" rx="7" fill="#eef2f7" stroke="none" stroke-width="1"/>
+<text x="582" y="351" fill="#8b95a5" font-size="10.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">输入</text>
+<text x="606" y="351" fill="#1f2328" font-size="11.5" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">1</text>
+<text x="676" y="351" fill="#8b95a5" font-size="10.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">缓存</text>
+<text x="700" y="351" fill="#1f2328" font-size="11.5" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">0.05</text>
+<text x="770" y="351" fill="#8b95a5" font-size="10.5" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">输出</text>
+<text x="794" y="351" fill="#1f2328" font-size="11.5" font-weight="650" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">5</text>
+<rect x="874" y="337" width="81" height="20" rx="10" fill="#eef5ff" stroke="#c9d9f5" stroke-width="1"/><text x="914.5" y="350.6" fill="#2f6fe4" font-size="10" font-weight="500" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">&gt;272K 高阶档</text>
+<text x="574" y="381" fill="#57606a" font-size="11" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">上下文 1,050,000  ·  最大输出 128,000</text>
+<text x="574" y="404" fill="#8b95a5" font-size="11" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">思考档位：low / medium / high / xhigh / max</text>
+<rect x="184" y="330" width="344" height="126" rx="10" fill="#ffffff" stroke="#cfd8e6" stroke-width="1" filter="url(#tipshadow)"/>
+<path d="M 512 330 l 8 -9 l 8 9 z" fill="#ffffff" stroke="#cfd8e6" stroke-width="1"/>
+<line x1="513" y1="330" x2="527" y2="330" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+<text x="198" y="354" fill="#1f2328" font-size="11.2" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">模型来自 OpenKodo API 返回的当前列表，</text>
+<text x="198" y="373" fill="#1f2328" font-size="11.2" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">具体是否可用未知，请以实际调用为准。</text>
+<text x="198" y="392" fill="#1f2328" font-size="11.2" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">「订阅内 / 走余额」为根据套餐规则、公开</text>
+<text x="198" y="411" fill="#1f2328" font-size="11.2" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">目录或实测经验做出的预测 / 实测归类，仅</text>
+<text x="198" y="430" fill="#1f2328" font-size="11.2" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">供参考，实际扣费以账单为准。</text>
+<text x="54" y="548" fill="#8b95a5" font-size="11" font-weight="400" text-anchor="start" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">注：图像 / 视频生成类模型已自动隐藏（DSH 仅支持对话模型）。</text>
+<text x="1046" y="548" fill="#8b95a5" font-size="11" font-weight="400" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">悬停或键盘聚焦 ? 查看说明</text>
+</svg>
