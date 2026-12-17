@@ -25,9 +25,11 @@
  * @module dsh-openkodo
  */
 
-import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
+import {
+  accountRefForId, createAccountStore, isLegacyAccount, isOwnedAccount, MAX_ACCOUNTS, newAccountId, normalizeAccountName,
+} from './src/accounts.js'
 import { createCredentialResolver, DEFAULT_KEY_REF, dshHome, normalizeKey } from './src/credentials.js'
 import { callableChatModels, DEFAULT_PROFILE, describeChatModels, estimateCalls, PROFILES, remainingWindows, selectModel } from './src/catalog.js'
 import { createCatalogReader, createUsageReader, DEFAULT_ENDPOINT } from './src/fetcher.js'
@@ -44,12 +46,24 @@ export const name = 'openkodo-usage'
 const SUMMARY_PATH = '/api/openkodo-usage/summary'
 const CREDENTIAL_PATH = '/api/openkodo-usage/credential'
 const SYNC_PATH = '/api/openkodo-usage/sync'
+const ACCOUNTS_PATH = '/api/openkodo-usage/accounts'
 
 /**
  * Where this plugin keeps its own data, following the `$DSH_HOME/<plugin>/`
  * convention the other plugins on this machine use.
  */
 const HISTORY_FILE = 'state.json'
+
+/**
+ * Per-account usage history file: the legacy account keeps `state.json`, added
+ * accounts get a sibling named by their generated id. Trends therefore never
+ * mix balances from different accounts.
+ * @param {{ id: string }} account - active account row.
+ * @returns {string} the history file path for this account.
+ */
+function historyFileFor(account) {
+  return join(dshHome(), 'openkodo-usage', isLegacyAccount(account) ? HISTORY_FILE : `state-${account.id}.json`)
+}
 
 /** Local midnight, for "spent today". */
 function startOfLocalDay(ms) {
@@ -146,65 +160,63 @@ export function apply(ctx, config) {
   // Settings are read per request so a config edit takes effect without reload.
   const currentConfig = () => resolveSettings(config)
   const credentials = createCredentialResolver({ currentConfig, ctx })
-  const reader = createUsageReader({
-    currentConfig,
-    resolveKey: () => credentials.resolve(),
+  const accountStore = createAccountStore({
+    path: () => join(dshHome(), 'openkodo-usage', 'accounts.json'),
+    legacyRef: () => currentConfig().apiKeyEnv,
   })
+  /** The first account in priority order is the current/default account. Always at least the legacy row. */
+  const activeAccount = async () => (await accountStore.list())[0]
+  /** Resolve the active account's key: legacy keeps the old config chain, added rows resolve only their own ref. */
+  const resolveActiveKey = async () => {
+    const active = await activeAccount()
+    return isLegacyAccount(active) ? credentials.resolve() : credentials.resolveRef(active.ref)
+  }
+  const describeAccounts = async () => {
+    const accounts = await accountStore.list()
+    const rows = []
+    for (let i = 0; i < accounts.length; i++) {
+      const account = accounts[i]
+      let info = { configured: false, source: null }
+      try {
+        info = isLegacyAccount(account) ? await credentials.describe() : await credentials.describeRef(account.ref)
+      } catch { /* a broken store reports unconfigured, never breaks the summary */ }
+      rows.push({
+        id: account.id, name: account.name, ref: account.ref,
+        legacy: isLegacyAccount(account), current: i === 0,
+        configured: info.configured === true, source: info.source ?? null,
+      })
+    }
+    return rows
+  }
+  // Recreated when the active account changes so a result still in flight for
+  // the previous account can never be published as the new account's snapshot.
+  const newUsageReader = () => createUsageReader({ currentConfig, resolveKey: resolveActiveKey })
+  let reader = newUsageReader()
   const catalog = createCatalogReader({
     currentConfig,
-    resolveKey: () => credentials.resolve(),
+    resolveKey: resolveActiveKey,
   })
 
-  // One history file per profile, alongside the other plugins' data. The path is
-  // resolved lazily so a test can point $DSH_HOME elsewhere.
-  const historyPath = () => join(dshHome(), 'openkodo-usage', HISTORY_FILE)
-  /** Cached samples; read once per activation, then kept in memory. */
-  let samples = null
-  /** The pending write, so a burst of reads serializes into one file write. */
+  /** One pending history write at a time, so a burst of reads serializes into one file write. */
   let writing = null
-
-  /** Modification time of the file the cache was built from, or null when unknown. */
-  let historyStamp = null
-
-  const loadHistory = async () => {
-    const path = historyPath()
-    // The file can change under us: another window, a manual edit, or a reset by
-    // deleting it. Re-read when its modification time moved, so the cache never
-    // outlives the file it reflects.
-    let stamp = null
-    try {
-      stamp = (await stat(path)).mtimeMs
-    } catch {
-      stamp = null
-    }
-    if (samples !== null && stamp === historyStamp) return samples
-    samples = await readHistory(path)
-    historyStamp = stamp
-    return samples
-  }
-
-  /** Record one observation, at most one write in flight at a time. */
-  const record = async (body, at) => {
+  const loadHistory = async (account) => readHistory(historyFileFor(account))
+  /** Record one observation in the active account's own history file. */
+  const record = async (body, at, account) => {
     if (writing !== null) await writing.catch(() => {})
     const next = sampleOf(body, at)
-    const list = await loadHistory()
+    const list = await loadHistory(account)
     if (!shouldRecord(list, next)) return list
-    samples = appendSample(list, next)
+    const nextList = appendSample(list, next)
     // A failed write keeps the in-memory ring: history is a convenience, and it
     // must never turn a successful usage read into a failure.
-    const pending = writeHistory(historyPath(), samples)
+    const pending = writeHistory(historyFileFor(account), nextList)
     writing = pending
     try {
       await pending
     } finally {
       if (writing === pending) writing = null
     }
-    try {
-      historyStamp = (await stat(historyPath())).mtimeMs
-    } catch {
-      historyStamp = null
-    }
-    return samples
+    return nextList
   }
 
   /**
@@ -441,6 +453,38 @@ export function apply(ctx, config) {
     }
   }
 
+  /**
+   * Point the managed openkodo provider row at another account's credential
+   * reference. Only a row this plugin wrote (an override carrying the models
+   * array) is touched; an absent route or a missing editor is not an error.
+   * Model requests through DSH's provider read the reference at call time, so
+   * this is what makes the selected account drive real model traffic.
+   * @param {string} apiKeyEnv - credential reference of the active account.
+   * @returns {Promise<{ ok: boolean, updated: boolean, reason?: string, message?: string }>} route update result.
+   */
+  const retargetManagedRoute = async (apiKeyEnv) => {
+    const editor = ctx.get('configEditor')
+    if (editor === undefined || editor === null) return { ok: true, updated: false, reason: 'no-editor' }
+    let existing
+    try {
+      existing = editor.configuration().find(entry => entry.entry.options.id === SYNC_ROW_ID)
+    } catch (error) {
+      return { ok: false, updated: false, reason: 'write-failed', message: redact(error?.message ?? error) }
+    }
+    if (existing === undefined) return { ok: true, updated: false, reason: 'no-route' }
+    const override = existing.override && typeof existing.override === 'object' ? existing.override : {}
+    if (!Array.isArray(override.models)) return { ok: true, updated: false, reason: 'not-managed' }
+    const current = Object.assign({ provider: SYNC_PROVIDER }, override)
+    const next = { ...current, apiKeyEnv }
+    if (sameProviderConfig(current, next)) return { ok: true, updated: false, reason: 'unchanged' }
+    try {
+      await editor.editRow(existing.entry, () => next)
+      return { ok: true, updated: true }
+    } catch (error) {
+      return { ok: false, updated: false, reason: 'write-failed', message: redact(error?.message ?? error) }
+    }
+  }
+
   ctx.inject(['connection'], (scope) => {
     scope.effect(() => scope.connection.fetch.register({
       path: SUMMARY_PATH,
@@ -459,6 +503,7 @@ export function apply(ctx, config) {
         const requestedModel = url.searchParams.get('model')
         const requestedProfile = url.searchParams.get('profile')
         try {
+          const active = await activeAccount()
           const state = await reader.read({ force: forced })
           const body = describe(state)
           // The catalog is read after the snapshot and its failure never reaches the
@@ -467,11 +512,11 @@ export function apply(ctx, config) {
           body.estimate = estimate(state.snapshot, catalogState, requestedModel, requestedProfile)
           // Only a real snapshot is worth remembering.
           if (state.snapshot !== null && state.failure === null) {
-            const history = await record(body, Date.now())
+            const history = await record(body, Date.now(), active)
             body.trend = deriveTrend(history, Date.now(), { startOfDay: startOfLocalDay })
             body.historySeed = history.length === 1 ? { at: history[0].at, balance: history[0].balance } : null
           } else {
-            const history = await loadHistory()
+            const history = await loadHistory(active)
             body.trend = deriveTrend(history, Date.now(), { startOfDay: startOfLocalDay })
             body.historySeed = history.length === 1 ? { at: history[0].at, balance: history[0].balance } : null
           }
@@ -483,11 +528,13 @@ export function apply(ctx, config) {
             stale: catalogState.stale,
             failure: catalogState.failure,
           }
+          body.accounts = await describeAccounts()
+          body.accountsLimit = MAX_ACCOUNTS
           return json(body)
         } catch (error) {
           // A handler failure must still answer the panel something it can show.
           ctx.logger?.warn?.(`openkodo-usage: summary read failed: ${redact(error?.message ?? error)}`)
-          return json({ configured: false, keySource: null, snapshot: null, fetchedAt: null, intervalMs: null, stale: false, failure: { kind: 'internal', status: null, message: redact(error?.message ?? error), retryable: true }, nextAttemptAt: null, consecutiveFailures: 0, settings: describe(reader.state()).settings, estimate: { calls: null, bottleneck: null, reason: 'internal', model: null, costMicros: null, profile: 'coding' }, catalog: { models: 0, callable: null, fetchedAt: null, stale: false, failure: null }, trend: null, historySeed: null, models: { chat: null, declared: null, rows: [], missing: [], reason: 'internal' } }, 200)
+          return json({ configured: false, keySource: null, snapshot: null, fetchedAt: null, intervalMs: null, stale: false, failure: { kind: 'internal', status: null, message: redact(error?.message ?? error), retryable: true }, nextAttemptAt: null, consecutiveFailures: 0, settings: describe(reader.state()).settings, estimate: { calls: null, bottleneck: null, reason: 'internal', model: null, costMicros: null, profile: 'coding' }, catalog: { models: 0, callable: null, fetchedAt: null, stale: false, failure: null }, trend: null, historySeed: null, models: { chat: null, declared: null, rows: [], missing: [], reason: 'internal' }, accounts: [], accountsLimit: MAX_ACCOUNTS }, 200)
         }
       },
     }), `openkodo-usage: ${SUMMARY_PATH}`)
@@ -499,7 +546,8 @@ export function apply(ctx, config) {
       fetch: async (request) => {
         // A route is only writable when its credential exists: writing one whose key
         // is missing puts a route in the picker that 401s on the first request.
-        const credential = await credentials.resolve().catch(() => null)
+        const active = await activeAccount()
+        const credential = await resolveActiveKey().catch(() => null)
         if (credential === null) return json({ ok: false, reason: 'no-key' }, 409)
         // The panel sends the ids the user ticked. An ABSENT list means "every callable
         // model" (a first-time sync that just wants the route to exist); an EMPTY list is
@@ -524,7 +572,7 @@ export function apply(ctx, config) {
         // catalogue lookup, unlike a request that adds or updates models.
         if (chosen?.length === 0) {
           const live = currentConfig()
-          const result = await writeSyncRow([], live.apiKeyEnv, deriveBaseURL(live.endpoint))
+          const result = await writeSyncRow([], active.ref, deriveBaseURL(live.endpoint))
           return json({ ...result, provider: SYNC_PROVIDER, row: SYNC_ROW_ID, models: 0 }, result.ok ? 200 : 409)
         }
         // A failed refresh may return retained data for display, but that data
@@ -548,7 +596,7 @@ export function apply(ctx, config) {
           maxOutput: model.maxOutput,
           efforts: model.reasoningEfforts,
           vision: model.vision,
-        })), live.apiKeyEnv, deriveBaseURL(live.endpoint))
+        })), active.ref, deriveBaseURL(live.endpoint))
         return json({ ...result, provider: SYNC_PROVIDER, row: SYNC_ROW_ID, models: wanted.length }, result.ok ? 200 : 409)
       },
     }), `openkodo-usage: ${SYNC_PATH}`)
@@ -558,12 +606,12 @@ export function apply(ctx, config) {
       methods: ['POST', 'DELETE'],
       requestBody: 'buffered',
       fetch: async (request) => {
-        const live = currentConfig()
         const store = ctx.get('credentials')
+        const active = await activeAccount()
         if (request.method === 'DELETE') {
-          if (store === undefined) return json({ ok: false, reason: 'no-store' }, 409)
+          if (store === undefined || store === null) return json({ ok: false, reason: 'no-store' }, 409)
           try {
-            await store.unset(live.apiKeyEnv)
+            await store.unset(active.ref)
             return json({ ok: true, configured: false })
           } catch (error) {
             return json({ ok: false, reason: redact(error?.message ?? error) }, 500)
@@ -577,16 +625,171 @@ export function apply(ctx, config) {
         }
         const key = normalizeKey(body?.key)
         if (key === null) return json({ ok: false, reason: 'invalid-key' }, 400)
-        if (store === undefined) return json({ ok: false, reason: 'no-store' }, 409)
+        if (store === undefined || store === null) return json({ ok: false, reason: 'no-store' }, 409)
         try {
           // The credential store keeps the secret out of configuration and out of
           // the browser; the next resolution picks it up without a reload.
-          await store.set(live.apiKeyEnv, key)
+          await store.set(active.ref, key)
           return json({ ok: true, configured: true })
         } catch (error) {
           return json({ ok: false, reason: redact(error?.message ?? error) }, 500)
         }
       },
     }), `openkodo-usage: ${CREDENTIAL_PATH}`)
+
+    // Account list mutations run one at a time: each reads the latest metadata,
+    // updates its credential (when needed), writes the list, then reports. A
+    // failed metadata write rolls the credential change back best-effort.
+    let accountQueue = Promise.resolve()
+    const serializeAccountChange = (fn) => {
+      const run = accountQueue.then(fn, fn)
+      accountQueue = run.catch(() => {})
+      return run
+    }
+
+    scope.effect(() => scope.connection.fetch.register({
+      path: ACCOUNTS_PATH,
+      methods: ['POST'],
+      requestBody: 'buffered',
+      fetch: async (request) => {
+        let body
+        try {
+          body = await request.json()
+        } catch {
+          return json({ ok: false, reason: 'invalid-body' }, 400)
+        }
+        if (body === null || typeof body !== 'object' || Array.isArray(body) || typeof body.action !== 'string') {
+          return json({ ok: false, reason: 'invalid-body' }, 400)
+        }
+        return serializeAccountChange(async () => {
+          const store = ctx.get('credentials')
+          let current
+          try {
+            current = await accountStore.load()
+          } catch (error) {
+            return json({ ok: false, reason: error?.code === 'accounts-unreadable' ? 'accounts-unreadable' : 'write-failed', message: redact(error?.message ?? error) }, 409)
+          }
+          const currentAccounts = current.accounts
+          const previousActiveRef = currentAccounts[0].ref
+          const action = body.action
+
+          if (action === 'add') {
+            const name = normalizeAccountName(body.name)
+            if (name === null) return json({ ok: false, reason: 'invalid-name' }, 400)
+            const key = normalizeKey(body.key)
+            if (key === null) return json({ ok: false, reason: 'invalid-key' }, 400)
+            if (store === undefined || store === null) return json({ ok: false, reason: 'no-store' }, 409)
+            let base = currentAccounts
+            if (!current.persisted) {
+              // The implicit legacy row only exists because the old profile may use it.
+              // Do not persist an empty, never-configured row when the first real account is added.
+              const legacy = base[0]
+              if (legacy && isLegacyAccount(legacy)) {
+                const status = await credentials.describe().catch(() => ({ configured: false }))
+                if (!status.configured) base = []
+              }
+            }
+            if (base.length >= MAX_ACCOUNTS) return json({ ok: false, reason: 'limit' }, 409)
+            let id = newAccountId()
+            while (base.some(account => account.id === id || account.ref === accountRefForId(id))) id = newAccountId()
+            const ref = accountRefForId(id)
+            try {
+              await store.set(ref, key)
+            } catch (error) {
+              return json({ ok: false, reason: 'credential-write-failed', message: redact(error?.message ?? error) }, 409)
+            }
+            const account = { id, name, ref }
+            const next = base.length === 0 ? [account] : [...base, account]
+            const saved = await accountStore.save(next)
+            if (!saved) {
+              try { await store.unset(ref) } catch { /* best-effort rollback */ }
+              return json({ ok: false, reason: 'write-failed' }, 409)
+            }
+            const activeChanged = next[0].ref !== previousActiveRef
+            if (activeChanged) reader = newUsageReader()
+            const route = await retargetManagedRoute(next[0].ref)
+            return json({ ok: true, activeRef: next[0].ref, activeChanged, route })
+          }
+
+          if (action === 'rename') {
+            const ref = typeof body.ref === 'string' ? body.ref : ''
+            const name = normalizeAccountName(body.name)
+            if (name === null) return json({ ok: false, reason: 'invalid-name' }, 400)
+            const index = currentAccounts.findIndex(account => account.ref === ref)
+            if (index < 0) return json({ ok: false, reason: 'not-found' }, 404)
+            const next = currentAccounts.map((account, i) => (i === index ? { ...account, name } : account))
+            if (!(await accountStore.save(next))) return json({ ok: false, reason: 'write-failed' }, 409)
+            return json({ ok: true, activeRef: next[0].ref, activeChanged: false })
+          }
+
+          if (action === 'select' || action === 'move') {
+            const ref = typeof body.ref === 'string' ? body.ref : ''
+            const from = currentAccounts.findIndex(account => account.ref === ref)
+            if (from < 0) return json({ ok: false, reason: 'not-found' }, 404)
+            let to
+            if (action === 'select') to = 0
+            else {
+              if (!Number.isInteger(body.toIndex) || body.toIndex < 0 || body.toIndex >= currentAccounts.length) {
+                return json({ ok: false, reason: 'invalid-position' }, 400)
+              }
+              to = body.toIndex
+            }
+            if (from === to) return json({ ok: true, activeRef: previousActiveRef, activeChanged: false, route: null })
+            const next = [...currentAccounts]
+            const [moved] = next.splice(from, 1)
+            next.splice(to, 0, moved)
+            if (!(await accountStore.save(next))) return json({ ok: false, reason: 'write-failed' }, 409)
+            const activeChanged = next[0].ref !== previousActiveRef
+            if (activeChanged) reader = newUsageReader()
+            const route = await retargetManagedRoute(next[0].ref)
+            return json({ ok: true, activeRef: next[0].ref, activeChanged, route })
+          }
+
+          if (action === 'remove') {
+            const ref = typeof body.ref === 'string' ? body.ref : ''
+            const index = currentAccounts.findIndex(account => account.ref === ref)
+            if (index < 0) return json({ ok: false, reason: 'not-found' }, 404)
+            if (currentAccounts.length <= 1) return json({ ok: false, reason: 'last-account' }, 409)
+            const account = currentAccounts[index]
+            const next = currentAccounts.filter((_, i) => i !== index)
+            let previousKey = null
+            if (isOwnedAccount(account) && store !== undefined && store !== null) {
+              try { previousKey = await credentials.resolveRef(account.ref) } catch { previousKey = null }
+              try {
+                await store.unset(account.ref)
+              } catch (error) {
+                return json({ ok: false, reason: 'credential-delete-failed', message: redact(error?.message ?? error) }, 409)
+              }
+            }
+            if (!(await accountStore.save(next))) {
+              if (previousKey !== null && store !== undefined && store !== null) {
+                try { await store.set(account.ref, previousKey.key) } catch { /* best-effort rollback */ }
+              }
+              return json({ ok: false, reason: 'write-failed' }, 409)
+            }
+            const activeChanged = next[0].ref !== previousActiveRef
+            if (activeChanged) reader = newUsageReader()
+            const route = await retargetManagedRoute(next[0].ref)
+            return json({ ok: true, activeRef: next[0].ref, activeChanged, route })
+          }
+
+          if (action === 'replace-key') {
+            const ref = typeof body.ref === 'string' ? body.ref : ''
+            if (!currentAccounts.some(account => account.ref === ref)) return json({ ok: false, reason: 'not-found' }, 404)
+            const key = normalizeKey(body.key)
+            if (key === null) return json({ ok: false, reason: 'invalid-key' }, 400)
+            if (store === undefined || store === null) return json({ ok: false, reason: 'no-store' }, 409)
+            try {
+              await store.set(ref, key)
+            } catch (error) {
+              return json({ ok: false, reason: 'credential-write-failed', message: redact(error?.message ?? error) }, 409)
+            }
+            return json({ ok: true, activeRef: previousActiveRef, activeChanged: false })
+          }
+
+          return json({ ok: false, reason: 'invalid-action' }, 400)
+        })
+      },
+    }), `openkodo-usage: ${ACCOUNTS_PATH}`)
   })
 }

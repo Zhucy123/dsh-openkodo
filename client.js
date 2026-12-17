@@ -32,9 +32,10 @@ window.__ModuleLoader__.load({
     }
     const h = React.createElement
   const NS = 'openkodo-usage'
-  const SUMMARY_URL = 'api/openkodo-usage/summary'
-  const CREDENTIAL_URL = 'api/openkodo-usage/credential'
-  const SYNC_URL = 'api/openkodo-usage/sync'
+const SUMMARY_URL = 'api/openkodo-usage/summary'
+const CREDENTIAL_URL = 'api/openkodo-usage/credential'
+const SYNC_URL = 'api/openkodo-usage/sync'
+const ACCOUNTS_URL = 'api/openkodo-usage/accounts'
   const DOCK_SLOT = 'conversation.composer.dock'
   const FOOTER_SLOT = 'sidebar.footer.action'
   // The Host config sets the default placement; this browser may override it, so a
@@ -188,6 +189,43 @@ window.__ModuleLoader__.load({
     'key.show': '显示',
     'key.hide': '隐藏',
     'key.inputLabel': 'OpenKodo API Key',
+    'accounts.title': '账号管理',
+    'accounts.defaultName': '默认账号',
+    'accounts.current': '当前',
+    'accounts.keyOk': '已配置 Key',
+    'accounts.keyMissing': '未配置 Key',
+    'accounts.use': '设为当前',
+    'accounts.rename': '重命名',
+    'accounts.moveUp': '上移',
+    'accounts.moveDown': '下移',
+    'accounts.remove': '删除',
+    'accounts.renameLabel': '账号名称',
+    'accounts.nameLabel': '账号名称',
+    'accounts.namePlaceholder': '账号名称',
+    'accounts.keyLabel': 'OpenKodo API Key',
+    'accounts.saveName': '保存名称',
+    'accounts.removePrompt': '确认删除账号「{name}」？此操作不可撤销。',
+    'accounts.confirmRemove': '确认删除',
+    'accounts.add': '添加账号',
+    'accounts.addSubmit': '添加',
+    'accounts.limit': '最多管理 20 个账号。',
+    'accounts.empty': '还没有账号，点击下方「添加账号」。',
+    'accounts.activeNote': '账号顺序即优先级，首位为当前账号。切换账号会同步更新由本插件管理的 openkodo 路由，使模型调用也使用所选账号的 Key；未由本插件管理的路由需手动调整。',
+    'accounts.routeFailed': '账号已切换，但 openkodo 路由的凭据引用更新失败；模型调用可能仍在使用旧账号，请重试或在「模型」页重新保存。',
+    'accounts.reloadFailed': '账号已更新，但面板刷新失败，请点击「刷新」重试。',
+    'accounts.errInvalidName': '请输入 1–80 个字符的账号名称。',
+    'accounts.errInvalidKey': 'API Key 为空或格式无效。',
+    'accounts.errLimit': '最多管理 20 个账号。',
+    'accounts.errNotFound': '账号不存在，可能已被其他窗口修改，请刷新后重试。',
+    'accounts.errLast': '至少保留一个账号；如需停用可清除其 API Key。',
+    'accounts.errNoStore': '当前环境未提供凭据库，无法保存 Key。',
+    'accounts.errCredWrite': '写入凭据库失败：{message}',
+    'accounts.errCredDelete': '删除凭据失败：{message}',
+    'accounts.errWrite': '保存账号列表失败，请检查磁盘权限后重试。',
+    'accounts.errUnreadable': '账号数据文件无法读取，请检查 $DSH_HOME/openkodo-usage/accounts.json。',
+    'accounts.errInvalidPosition': '账号位置无效。',
+    'accounts.errInvalidAction': '不支持的操作。',
+    'accounts.errGeneric': '操作失败：{message}',
     'error.unauthorized': 'API Key 无效或已失效（HTTP {status}），请在 OpenKodo 控制台核对后重新填写。',
     'error.rate-limited': '触发 OpenKodo 频控或 5 小时限制（HTTP 429），系统将自动退避重试，您也可稍后手动刷新。',
     'error.payment': '额度或账户余额不足，或服务暂时不可用（HTTP 402），请稍后重试或检查 OpenKodo 账户。',
@@ -405,6 +443,43 @@ window.__ModuleLoader__.load({
     'key.show': 'Show',
     'key.hide': 'Hide',
     'key.inputLabel': 'OpenKodo API key',
+    'accounts.title': 'Accounts',
+    'accounts.defaultName': 'Default account',
+    'accounts.current': 'Current',
+    'accounts.keyOk': 'Key configured',
+    'accounts.keyMissing': 'Key missing',
+    'accounts.use': 'Use this account',
+    'accounts.rename': 'Rename',
+    'accounts.moveUp': 'Move up',
+    'accounts.moveDown': 'Move down',
+    'accounts.remove': 'Remove',
+    'accounts.renameLabel': 'Account name',
+    'accounts.nameLabel': 'Account name',
+    'accounts.namePlaceholder': 'Account name',
+    'accounts.keyLabel': 'OpenKodo API key',
+    'accounts.saveName': 'Save name',
+    'accounts.removePrompt': 'Remove account "{name}"? This cannot be undone.',
+    'accounts.confirmRemove': 'Remove account',
+    'accounts.add': 'Add account',
+    'accounts.addSubmit': 'Add',
+    'accounts.limit': 'At most 20 accounts are supported.',
+    'accounts.empty': 'No accounts yet. Use Add account below.',
+    'accounts.activeNote': 'Order is priority and the first account is current. Switching accounts also retargets the openkodo route managed by this plugin so model calls use the selected key; routes not managed here need manual edits.',
+    'accounts.routeFailed': 'Account switched, but the openkodo route credential reference could not be updated; model calls may still use the old account. Retry or re-save from Models.',
+    'accounts.reloadFailed': 'Account updated, but the panel could not reload. Click Refresh to retry.',
+    'accounts.errInvalidName': 'Enter an account name of 1–80 characters.',
+    'accounts.errInvalidKey': 'The API key is empty or invalid.',
+    'accounts.errLimit': 'At most 20 accounts are supported.',
+    'accounts.errNotFound': 'Account not found; it may have been changed in another window. Refresh and retry.',
+    'accounts.errLast': 'Keep at least one account; clear its API key to disable it instead.',
+    'accounts.errNoStore': 'No credential store is available, so the key cannot be saved.',
+    'accounts.errCredWrite': 'Could not store the credential: {message}',
+    'accounts.errCredDelete': 'Could not delete the credential: {message}',
+    'accounts.errWrite': 'Could not save the account list. Check disk permissions and retry.',
+    'accounts.errUnreadable': 'The account data file could not be read. Check $DSH_HOME/openkodo-usage/accounts.json.',
+    'accounts.errInvalidPosition': 'Invalid account position.',
+    'accounts.errInvalidAction': 'Unsupported action.',
+    'accounts.errGeneric': 'Action failed: {message}',
     'error.unauthorized': 'Invalid or expired API key (HTTP {status}). Verify it in the OpenKodo console and re-enter.',
     'error.rate-limited': 'OpenKodo rate or 5-hour limit reached (HTTP 429). Retrying automatically; you may also refresh later.',
     'error.payment': 'Insufficient quota or account balance, or OpenKodo is temporarily unavailable (HTTP 402). Try again later or check your OpenKodo account.',
@@ -991,6 +1066,17 @@ window.__ModuleLoader__.load({
     '.oku-keyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
     '.oku-input{flex:1;min-width:180px;padding:6px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.3));background:var(--dsw-alias-bg-base,transparent);color:var(--dsw-alias-label-primary,#1f2328);font-size:12px;font-family:inherit}',
     '.oku-input:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#4176e6);outline-offset:1px}',
+    // Multi-account list in the Account tab
+    '.oku-account-list{display:flex;flex-direction:column;gap:8px}',
+    '.oku-account-row{display:flex;flex-direction:column;gap:7px;padding:10px 12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.22));background:var(--dsw-alias-bg-layer-1,#fff);min-width:0}',
+    '.oku-account-row.is-current{border-color:color-mix(in oklab,var(--dsw-alias-state-business-primary,#4176e6) 38%,var(--dsw-alias-border-l2,rgba(128,128,128,.22)));background:color-mix(in oklab,var(--dsw-alias-state-business-primary,#4176e6) 4%,var(--dsw-alias-bg-layer-1,#fff))}',
+    '.oku-account-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}',
+    '.oku-account-name{font-size:13px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.oku-account-meta{font-size:11px;line-height:1.45;color:var(--dsw-alias-label-tertiary,#8b949e);overflow-wrap:anywhere}',
+    '.oku-account-actions,.oku-account-edit,.oku-account-add,.oku-account-confirm,.oku-account-addrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
+    '.oku-account-edit .oku-input,.oku-account-add .oku-input{flex:1 1 160px;min-width:140px}',
+    '.oku-account-add{padding:10px 12px;border-radius:10px;border:1px dashed var(--dsw-alias-border-l2,rgba(128,128,128,.24))}',
+    '.oku-account-confirm{font-size:11px;line-height:1.5;color:var(--dsw-alias-state-error-primary,#cf222e)}',
     '.oku-toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary,#57606a);cursor:pointer}',
 
     // Footer Placement Settings & Boundary
@@ -1043,6 +1129,9 @@ window.__ModuleLoader__.load({
       syncing: false,
       syncResult: null,
       keyRevision: 0,
+      accountBusy: false,
+      accountError: null,
+      accountWarning: null,
       // A separate flag from `refreshing`: the model list can be re-read on
       // demand, so the two spinners never share a state.
       modelsRefreshing: false,
@@ -1184,6 +1273,49 @@ window.__ModuleLoader__.load({
       closePanel: () => emit({ panelOpen: false }),
       togglePanel() { state.panelOpen ? this.closePanel() : this.openPanel() },
       clearSyncResult() { if (state.syncResult) emit({ syncResult: null }) },
+      /** Send one serialized account command to the Host, then reload the summary for the active account. */
+      async accountAction(command) {
+        if (state.accountBusy || state.syncing || state.saving) return null
+        if (!command || typeof command !== 'object' || Array.isArray(command)) return null
+        emit({ accountBusy: true, accountError: null, accountWarning: null })
+        try {
+          const res = await fetch(ACCOUNTS_URL, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            signal: fetchSignal(),
+            body: JSON.stringify(command),
+          })
+          const body = await res.json().catch(() => null)
+          if (!res.ok || body?.ok !== true) {
+            emit({
+              accountBusy: false,
+              accountError: { reason: body?.reason || 'http-failed', status: res.status, message: body?.message || '' },
+            })
+            return null
+          }
+          const before = state.data && Array.isArray(state.data.accounts) ? state.data.accounts : []
+          const beforeActive = before.find(account => account.current) || before[0] || null
+          const beforeRef = beforeActive ? beforeActive.ref : null
+          const refreshed = await reloadAfterWrite(true)
+          const afterAccounts = refreshed && Array.isArray(refreshed.accounts) ? refreshed.accounts : []
+          const afterActive = afterAccounts.find(account => account.current) || afterAccounts[0] || null
+          const activeChanged = (afterActive ? afterActive.ref : null) !== beforeRef
+          const routeWarning = body.route && body.route.ok === false ? (body.route.reason || 'route-failed') : null
+          emit({
+            accountBusy: false, accountError: null,
+            accountWarning: refreshed === null ? 'reload-failed' : routeWarning,
+            ...(activeChanged ? { keyRevision: state.keyRevision + 1, syncResult: null } : {}),
+          })
+          return body
+        } catch (error) {
+          emit({
+            accountBusy: false,
+            accountError: { reason: 'network-failed', status: 0, message: String(error && error.message || error) },
+          })
+          return null
+        }
+      },
       /** Write the ticked chat models into the managed route. `models` is a code list. */
       async syncModels(models) {
         if (state.syncing || state.saving || !Array.isArray(models)) return null
@@ -1998,8 +2130,17 @@ window.__ModuleLoader__.load({
     const [modelSort, setModelSort] = React.useState('name')
     const PANEL_TABS = ['overview', 'models', 'account', 'appearance', 'about']
     const [tab, setTab] = React.useState('overview')
+    const [addingAccount, setAddingAccount] = React.useState(false)
+    const [newAccountName, setNewAccountName] = React.useState('')
+    const [newAccountKey, setNewAccountKey] = React.useState('')
+    const [renamingRef, setRenamingRef] = React.useState(null)
+    const [renameDraft, setRenameDraft] = React.useState('')
+    const [confirmRemoveRef, setConfirmRemoveRef] = React.useState(null)
     const panelRef = React.useRef(null)
     const closeRef = React.useRef(null)
+    const accounts = data && Array.isArray(data.accounts) ? data.accounts : []
+    const activeAccount = accounts.find(account => account.current === true) || accounts[0] || null
+    const activeRef = activeAccount && typeof activeAccount.ref === 'string' ? activeAccount.ref : (settings.keyRef || 'OPENKODO_API_KEY')
 
     React.useEffect(() => {
       if (data && typeof data.settings === 'object' && data.settings !== null && typeof data.settings.usedModelsOnly === 'boolean') {
@@ -2318,7 +2459,7 @@ window.__ModuleLoader__.load({
     const keyHintId = 'oku-api-key-hint'
     const keyBlock = (keyNeeded === false && showKeyForm === false) ? null : h('div', { className: 'oku-keycard' },
       h('h3', { className: 'oku-section-title' }, configured ? t('state.replaceKey') : t('state.unconfigured')),
-      h('div', { id: keyHintId, className: 'oku-note' }, t('state.unconfiguredHint', { ref: settings.keyRef || 'OPENKODO_API_KEY' })),
+      h('div', { id: keyHintId, className: 'oku-note' }, t('state.unconfiguredHint', { ref: activeRef })),
       h('div', { className: 'oku-keyrow' },
         h('label', { className: 'oku-sr', htmlFor: keyFormId }, t('key.inputLabel')),
         h('input', {
@@ -2393,6 +2534,149 @@ window.__ModuleLoader__.load({
       className: 'oku-tabpanel', hidden: tab !== key,
     })
 
+    const accountsBusy = state.accountBusy === true || state.saving === true || state.syncing === true
+    const accountsLimit = data && Number.isFinite(data.accountsLimit) ? data.accountsLimit : 20
+    const accountErrorText = (() => {
+      const error = state.accountError
+      if (!error) return null
+      const fixed = {
+        'invalid-name': 'accounts.errInvalidName', 'invalid-key': 'accounts.errInvalidKey', 'limit': 'accounts.errLimit',
+        'not-found': 'accounts.errNotFound', 'last-account': 'accounts.errLast', 'no-store': 'accounts.errNoStore',
+        'invalid-position': 'accounts.errInvalidPosition', 'invalid-action': 'accounts.errInvalidAction', 'invalid-body': 'accounts.errInvalidAction',
+        'write-failed': 'accounts.errWrite', 'accounts-unreadable': 'accounts.errUnreadable',
+      }[error.reason]
+      if (fixed) return t(fixed)
+      if (error.reason === 'credential-write-failed') return t('accounts.errCredWrite', { message: error.message || '' })
+      if (error.reason === 'credential-delete-failed') return t('accounts.errCredDelete', { message: error.message || '' })
+      return t('accounts.errGeneric', { message: error.message || error.reason || ('HTTP ' + error.status) })
+    })()
+    const accountWarningText = !state.accountWarning ? null
+      : state.accountWarning === 'reload-failed' ? t('accounts.reloadFailed') : t('accounts.routeFailed')
+
+    const submitRename = async (account) => {
+      const name = renameDraft.trim()
+      if (name === '') return
+      const result = await controller.accountAction({ action: 'rename', ref: account.ref, name })
+      if (result) { setRenamingRef(null); setRenameDraft('') }
+    }
+    const submitAddAccount = async () => {
+      const name = newAccountName.trim()
+      const key = newAccountKey.trim()
+      if (name === '' || key === '') return
+      const result = await controller.accountAction({ action: 'add', name, key })
+      if (result) { setAddingAccount(false); setNewAccountName(''); setNewAccountKey('') }
+    }
+    const accountNodes = accounts.map((account, index) => {
+      const current = account.current === true
+      const displayName = typeof account.name === 'string' && account.name !== '' ? account.name : t('accounts.defaultName')
+      const sourceLabel = account.source ? t('state.keySource.' + account.source) : null
+      const keyLabel = account.configured === true ? (sourceLabel || t('accounts.keyOk')) : t('accounts.keyMissing')
+      const editingOrActions = renamingRef === account.ref
+        ? h('div', { className: 'oku-account-edit' },
+            h('input', {
+              className: 'oku-input', type: 'text', value: renameDraft, maxLength: 80,
+              placeholder: t('accounts.namePlaceholder'), 'aria-label': t('accounts.renameLabel'),
+              onChange: (event) => setRenameDraft(event.target.value),
+            }),
+            h('button', {
+              type: 'button', className: 'oku-btn oku-btn-sm oku-btn-primary',
+              disabled: accountsBusy || renameDraft.trim() === '',
+              onClick: () => submitRename(account),
+            }, t('accounts.saveName')),
+            h('button', {
+              type: 'button', className: 'oku-btn oku-btn-sm', disabled: accountsBusy,
+              onClick: () => { setRenamingRef(null); setRenameDraft('') },
+            }, t('models.cancel')))
+        : h('div', { className: 'oku-account-actions' },
+            current ? null : h('button', {
+              type: 'button', className: 'oku-btn oku-btn-sm', disabled: accountsBusy,
+              onClick: () => controller.accountAction({ action: 'select', ref: account.ref }),
+            }, t('accounts.use')),
+            h('button', {
+              type: 'button', className: 'oku-btn oku-btn-sm', disabled: accountsBusy,
+              onClick: () => { setRenamingRef(account.ref); setRenameDraft(typeof account.name === 'string' ? account.name : '') },
+            }, t('accounts.rename')),
+            index > 0 ? h('button', {
+              type: 'button', className: 'oku-btn oku-btn-sm', disabled: accountsBusy,
+              onClick: () => controller.accountAction({ action: 'move', ref: account.ref, toIndex: index - 1 }),
+            }, t('accounts.moveUp')) : null,
+            index < accounts.length - 1 ? h('button', {
+              type: 'button', className: 'oku-btn oku-btn-sm', disabled: accountsBusy,
+              onClick: () => controller.accountAction({ action: 'move', ref: account.ref, toIndex: index + 1 }),
+            }, t('accounts.moveDown')) : null,
+            accounts.length > 1 ? h('button', {
+              type: 'button', className: 'oku-btn oku-btn-sm oku-btn-remove', disabled: accountsBusy,
+              onClick: () => setConfirmRemoveRef(account.ref),
+            }, t('accounts.remove')) : null)
+      return h('div', { key: account.id || account.ref, className: 'oku-account-row' + (current ? ' is-current' : '') },
+        h('div', { className: 'oku-account-head' },
+          h('span', { className: 'oku-account-name', title: displayName }, displayName),
+          current ? h('span', { className: 'oku-state-pill is-declared' }, t('accounts.current')) : null,
+          h('span', { className: 'oku-state-pill ' + (account.configured === true ? 'is-declared' : 'is-extra') }, keyLabel)),
+        current && snapshot && snapshot.emailMasked
+          ? h('div', { className: 'oku-account-meta' }, t('panel.account') + ' ' + snapshot.emailMasked)
+          : null,
+        editingOrActions,
+        confirmRemoveRef === account.ref
+          ? h('div', { className: 'oku-account-confirm' },
+              h('span', null, t('accounts.removePrompt', { name: displayName })),
+              h('button', {
+                type: 'button', className: 'oku-btn oku-btn-sm oku-btn-remove', disabled: accountsBusy,
+                onClick: () => controller.accountAction({ action: 'remove', ref: account.ref }).then(result => {
+                  if (result) setConfirmRemoveRef(null)
+                  return result
+                }),
+              }, t('accounts.confirmRemove')),
+              h('button', {
+                type: 'button', className: 'oku-btn oku-btn-sm', disabled: accountsBusy,
+                onClick: () => setConfirmRemoveRef(null),
+              }, t('models.cancel')))
+          : null)
+    })
+    const addAccountForm = addingAccount
+      ? h('div', { className: 'oku-account-add' },
+          h('input', {
+            className: 'oku-input', type: 'text', value: newAccountName, maxLength: 80,
+            placeholder: t('accounts.namePlaceholder'), 'aria-label': t('accounts.nameLabel'),
+            onChange: (event) => setNewAccountName(event.target.value),
+          }),
+          h('input', {
+            className: 'oku-input', type: 'password', value: newAccountKey,
+            placeholder: 'ok_live_…', 'aria-label': t('accounts.keyLabel'), autoComplete: 'new-password', spellCheck: false,
+            onChange: (event) => setNewAccountKey(event.target.value),
+          }),
+          h('button', {
+            type: 'button', className: 'oku-btn oku-btn-sm oku-btn-primary',
+            disabled: accountsBusy || newAccountName.trim() === '' || newAccountKey.trim() === '',
+            onClick: () => submitAddAccount(),
+          }, t('accounts.addSubmit')),
+          h('button', {
+            type: 'button', className: 'oku-btn oku-btn-sm', disabled: accountsBusy,
+            onClick: () => { setAddingAccount(false); setNewAccountName(''); setNewAccountKey('') },
+          }, t('models.cancel')))
+      : h('div', { className: 'oku-account-addrow' },
+          h('button', {
+            type: 'button', className: 'oku-btn oku-btn-sm',
+            disabled: accountsBusy || accounts.length >= accountsLimit,
+            onClick: () => setAddingAccount(true),
+          }, t('accounts.add')),
+          accounts.length >= accountsLimit ? h('span', { className: 'oku-note' }, t('accounts.limit')) : null)
+    const accountsSection = h('div', { className: 'oku-section' },
+      h('h3', { className: 'oku-section-title' }, t('accounts.title')),
+      accountErrorText
+        ? h('div', { className: 'oku-alert error', role: 'alert' },
+            h('span', { 'aria-hidden': 'true' }, '✕'),
+            h('span', null, accountErrorText))
+        : null,
+      accountWarningText
+        ? h('div', { className: 'oku-alert', role: 'status' },
+            h('span', { 'aria-hidden': 'true' }, '⚠'),
+            h('span', null, accountWarningText))
+        : null,
+      accounts.length === 0 ? h('div', { className: 'oku-callout' }, t('accounts.empty')) : h('div', { className: 'oku-account-list' }, accountNodes),
+      addAccountForm,
+      h('div', { className: 'oku-note' }, t('accounts.activeNote')))
+
     return h('div', {
       className: 'oku-backdrop',
       onMouseDown: (event) => { if (event.target === event.currentTarget) controller.closePanel() },
@@ -2445,7 +2729,8 @@ window.__ModuleLoader__.load({
           h('div', tabPanelProps('account'),
             keyNeeded ? null : h('div', { className: 'oku-section' },
               credManageRow,
-              showKeyForm ? keyBlock : null)),
+              showKeyForm ? keyBlock : null),
+            accountsSection),
           h('div', tabPanelProps('appearance'),
             h('div', { className: 'oku-card' }, placementBlock),
             h('div', { className: 'oku-note' }, t('appearance.themeNote'))),

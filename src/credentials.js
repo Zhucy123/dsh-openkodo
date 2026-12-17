@@ -103,7 +103,7 @@ export function readRefFromYaml(text, name) {
  * @param {{ get: (service: string) => any }} options.ctx - plugin context, for the optional services.
  * @param {(path: string) => Promise<string>} [options.readText] - file reader; overridable for tests.
  * @param {NodeJS.ProcessEnv} [options.env] - environment; overridable for tests.
- * @returns {{ resolve: () => Promise<{ key: string, source: string } | null>, describe: () => Promise<{ configured: boolean, source: string | null }> }} the resolver.
+ * @returns {{ resolve: () => Promise<{ key: string, source: string } | null>, describe: () => Promise<{ configured: boolean, source: string | null }>, resolveRef: (refName: string) => Promise<{ key: string, source: string } | null>, describeRef: (refName: string) => Promise<{ configured: boolean, source: string | null }> }} the resolver.
  */
 export function createCredentialResolver(options) {
   const readText = options.readText ?? (path => readFile(path, 'utf8'))
@@ -138,6 +138,24 @@ export function createCredentialResolver(options) {
     }
   }
 
+  /**
+   * Resolve one explicit credential reference through the same layers a legacy
+   * account uses (host credential store, then .credentials.yaml refs, then env).
+   * Multi-account rows never consult the legacy literal/record config fields.
+   * @param {string} refName - credential reference name.
+   * @returns {Promise<{ key: string, source: string } | null>} the key and which layer supplied it.
+   */
+  const resolveRef = async (refName) => {
+    const ref = typeof refName === 'string' && refName.trim() !== '' ? refName.trim() : DEFAULT_KEY_REF
+    const storedHit = await fromStore(ref)
+    if (storedHit !== null) return storedHit
+    const filed = await fromFile(ref)
+    if (filed !== null) return filed
+    const fromEnv = normalizeKey(env?.[ref])
+    if (fromEnv !== null) return { key: fromEnv, source: 'env' }
+    return null
+  }
+
   const resolve = async () => {
     const config = options.currentConfig() ?? {}
     const literal = normalizeKey(config.apiKey)
@@ -150,13 +168,7 @@ export function createCredentialResolver(options) {
     const refName = typeof config.apiKeyEnv === 'string' && config.apiKeyEnv.trim() !== ''
       ? config.apiKeyEnv.trim()
       : DEFAULT_KEY_REF
-    const stored = await fromStore(refName)
-    if (stored !== null) return stored
-    const filed = await fromFile(refName)
-    if (filed !== null) return filed
-    const fromEnv = normalizeKey(env?.[refName])
-    if (fromEnv !== null) return { key: fromEnv, source: 'env' }
-    return null
+    return resolveRef(refName)
   }
 
   const describe = async () => {
@@ -168,5 +180,14 @@ export function createCredentialResolver(options) {
     }
   }
 
-  return { resolve, describe }
+  const describeRef = async (refName) => {
+    try {
+      const hit = await resolveRef(refName)
+      return hit === null ? { configured: false, source: null } : { configured: true, source: hit.source }
+    } catch {
+      return { configured: false, source: null }
+    }
+  }
+
+  return { resolve, describe, resolveRef, describeRef }
 }

@@ -506,3 +506,152 @@ describe('detail panel tabs', () => {
     assert.equal(prevented, 7)
   })
 })
+
+describe('multi-account management', () => {
+  const BACKUP_ID = 'a'.repeat(32)
+  const BACKUP_REF = 'DSH_OPENKODO_ACCOUNT_' + BACKUP_ID.toUpperCase()
+  const ACCOUNTS_DATA = {
+    ...DATA,
+    accountsLimit: 20,
+    accounts: [
+      { id: 'legacy:OPENKODO_API_KEY', name: '', ref: 'OPENKODO_API_KEY', legacy: true, current: true, configured: true, source: 'ref' },
+      { id: BACKUP_ID, name: 'Backup', ref: BACKUP_REF, legacy: false, current: false, configured: true, source: 'ref' },
+    ],
+  }
+  const staticView = (ui, data = ACCOUNTS_DATA) => ({ ...ui.controller.getSnapshot(), panelOpen: true, data })
+  const openAccountTab = (ui, data = ACCOUNTS_DATA) => {
+    ui.nodes(ui.panelOf(staticView(ui, data))).find(n => n.props.role === 'tab' && n.props.id === 'oku-tab-account').props.onClick()
+    return ui.nodes(ui.panelOf(staticView(ui, data)))
+  }
+  const accountRows = nodes => nodes.filter(n => String(n.props.className || '').split(' ').includes('oku-account-row'))
+  const buttonWith = (nodes, label) => nodes.find(n => n.tag === 'button' && n.props.children === label)
+
+  it('lists ordered accounts with current/key status and management actions in the Account tab', () => {
+    const ui = harness()
+    const nodes = openAccountTab(ui)
+    const rows = accountRows(nodes)
+    assert.equal(rows.length, 2)
+    const first = ui.texts(rows[0]).join(' ')
+    const second = ui.texts(rows[1]).join(' ')
+    assert.match(first, /accounts\.defaultName/)
+    assert.match(first, /accounts\.current/)
+    assert.match(first, /state\.keySource\.ref/)
+    assert.doesNotMatch(first, /accounts\.use/)
+    assert.match(second, /Backup/)
+    assert.match(second, /accounts\.use/)
+    assert.match(second, /accounts\.rename/)
+    assert.match(second, /accounts\.remove/)
+    assert.match(ui.texts(nodes).join(' '), /accounts\.activeNote/)
+    assert.ok(buttonWith(nodes, 'accounts.add'), 'add account entry point is present')
+
+    const missing = {
+      ...ACCOUNTS_DATA,
+      accounts: ACCOUNTS_DATA.accounts.map((a, i) => i === 1 ? { ...a, configured: false, source: null } : a),
+    }
+    const ui2 = harness()
+    const rows2 = accountRows(openAccountTab(ui2, missing))
+    assert.match(ui2.texts(rows2[1]).join(' '), /accounts\.keyMissing/)
+  })
+
+  it('adds an account through the account action, refreshes, and clears the form', async () => {
+    const NEW_ID = 'b'.repeat(32)
+    const NEW_REF = 'DSH_OPENKODO_ACCOUNT_' + NEW_ID.toUpperCase()
+    let data = ACCOUNTS_DATA
+    const posts = []
+    const ui = harness(async (_url, init) => {
+      if (init.method === 'POST') {
+        const body = JSON.parse(init.body)
+        posts.push(body)
+        if (body.action === 'add') {
+          data = { ...ACCOUNTS_DATA, accounts: [...ACCOUNTS_DATA.accounts, { id: NEW_ID, name: body.name, ref: NEW_REF, legacy: false, current: false, configured: true, source: 'ref' }] }
+        }
+        return Response.json({ ok: true, activeRef: 'OPENKODO_API_KEY', activeChanged: false, route: { ok: true, updated: false, reason: 'unchanged' } })
+      }
+      return Response.json(data)
+    })
+    await ui.controller.refresh()
+    const draw = () => ui.nodes(ui.panelOf({ ...ui.controller.getSnapshot(), panelOpen: true }))
+    draw().find(n => n.props.role === 'tab' && n.props.id === 'oku-tab-account').props.onClick()
+    buttonWith(draw(), 'accounts.add').props.onClick()
+    let nodes = draw()
+    nodes.find(n => n.tag === 'input' && n.props['aria-label'] === 'accounts.nameLabel').props.onChange({ target: { value: 'New One' } })
+    nodes.find(n => n.tag === 'input' && n.props['aria-label'] === 'accounts.keyLabel').props.onChange({ target: { value: 'ok_live_new' } })
+    const submit = buttonWith(draw(), 'accounts.addSubmit')
+    assert.equal(submit.props.disabled, false)
+    await submit.props.onClick()
+    assert.deepEqual(posts, [{ action: 'add', name: 'New One', key: 'ok_live_new' }])
+    nodes = draw()
+    assert.equal(nodes.some(n => n.tag === 'input' && n.props['aria-label'] === 'accounts.nameLabel'), false, 'form closes after success')
+    assert.equal(accountRows(nodes).length, 3)
+    assert.match(ui.texts(accountRows(nodes)[2]).join(' '), /New One/)
+  })
+
+  it('accountAction surfaces failure codes and warns when the route update fails after an active switch', async () => {
+    let mode = 'fail'
+    let active = 'OPENKODO_API_KEY'
+    const dataFor = () => ({
+      ...ACCOUNTS_DATA,
+      accounts: ACCOUNTS_DATA.accounts.map(a => ({ ...a, current: a.ref === active })),
+    })
+    const ui = harness(async (_url, init) => {
+      if (init.method === 'POST') {
+        const body = JSON.parse(init.body)
+        if (mode === 'fail') return Response.json({ ok: false, reason: 'last-account' }, { status: 409 })
+        if (body.action === 'select') {
+          active = body.ref
+          return Response.json({ ok: true, activeRef: active, activeChanged: true, route: { ok: false, reason: 'write-failed' } })
+        }
+        return Response.json({ ok: true, activeRef: active, activeChanged: false })
+      }
+      return Response.json(dataFor())
+    })
+    await ui.controller.refresh()
+    assert.equal(ui.controller.getSnapshot().keyRevision, 0)
+    assert.equal(await ui.controller.accountAction({ action: 'remove', ref: BACKUP_REF }), null)
+    let snap = ui.controller.getSnapshot()
+    assert.equal(snap.accountError.reason, 'last-account')
+    assert.equal(snap.accountBusy, false)
+
+    mode = 'ok'
+    const result = await ui.controller.accountAction({ action: 'select', ref: BACKUP_REF })
+    assert.equal(result.ok, true)
+    snap = ui.controller.getSnapshot()
+    assert.equal(snap.accountError, null)
+    assert.equal(snap.accountBusy, false)
+    assert.ok(snap.accountWarning, 'a failed route retarget is reported as a warning')
+    assert.equal(snap.keyRevision, 1, 'switching the active account resets model selection context')
+    assert.equal(snap.data.accounts.find(a => a.current).ref, BACKUP_REF)
+
+    const text = ui.texts(ui.panelOf({ ...snap, panelOpen: true })).join(' ')
+    assert.match(text, /accounts\.routeFailed/)
+  })
+
+  it('shows a friendly account error and asks for confirmation before removing an account', async () => {
+    const posts = []
+    const ui = harness(async (_url, init) => {
+      if (init.method === 'POST') {
+        posts.push(JSON.parse(init.body))
+        return Response.json({ ok: true, activeRef: 'OPENKODO_API_KEY', activeChanged: false })
+      }
+      return Response.json(ACCOUNTS_DATA)
+    })
+    await ui.controller.refresh()
+    const draw = () => ui.nodes(ui.panelOf({ ...ui.controller.getSnapshot(), panelOpen: true }))
+    draw().find(n => n.props.role === 'tab' && n.props.id === 'oku-tab-account').props.onClick()
+    let nodes = draw()
+    const backupRow = () => accountRows(draw()).find(row => ui.texts(row).join(' ').includes('Backup'))
+    buttonWith(ui.nodes(backupRow()), 'accounts.remove').props.onClick()
+    nodes = draw()
+    assert.match(ui.texts(nodes).join(' '), /accounts\.removePrompt/)
+    assert.ok(buttonWith(nodes, 'accounts.confirmRemove'))
+    buttonWith(nodes, 'models.cancel').props.onClick()
+    assert.equal(buttonWith(draw(), 'accounts.confirmRemove'), undefined, 'cancel closes the confirmation')
+    buttonWith(ui.nodes(backupRow()), 'accounts.remove').props.onClick()
+    await buttonWith(draw(), 'accounts.confirmRemove').props.onClick()
+    assert.deepEqual(posts, [{ action: 'remove', ref: BACKUP_REF }])
+    assert.equal(buttonWith(draw(), 'accounts.confirmRemove'), undefined, 'the confirmation closes after a successful removal')
+
+    const errorState = { ...ui.controller.getSnapshot(), panelOpen: true, data: ACCOUNTS_DATA, accountError: { reason: 'accounts-unreadable', message: 'x' } }
+    assert.match(ui.texts(ui.panelOf(errorState)).join(' '), /accounts\.errUnreadable/)
+  })
+})

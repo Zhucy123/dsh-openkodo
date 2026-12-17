@@ -59,21 +59,33 @@
 | `sidebar` | 侧栏底部、设置上方的按钮 |
 | `both` | 两处都显示 |
 
+## 多账号管理
+
+详情浮层的「账号」标签页可以管理多个 OpenKodo 账号（最多 20 个）。账号列表顺序即优先级，首位是当前账号：
+
+- **元数据与密钥分开存。** `$DSH_HOME/openkodo-usage/accounts.json` 只保存账号 id、名称和凭据引用 `ref`，不保存 Key。旧式默认账号沿用 `OPENKODO_API_KEY`（或配置的 `apiKeyEnv`）；新增账号的 Key 只写入本机凭据库，引用形如 `DSH_OPENKODO_ACCOUNT_<32 位大写十六进制>`。
+- **兼容旧的单 Key 配置。** 没有账号文件时，插件把现有 `apiKey` / `apiKeyRecord` / `apiKeyEnv` 视为一个「默认账号」，无需迁移。
+- **当前账号驱动面板与模型路由。** 点「设为当前」或上下移动顺序后，余额、用量与模型目录都用新当前账号的 Key 读取；若 `openkodo` 路由是本插件通过「保存模型选择」写入的，还会把该路由的 `apiKeyEnv` 改到新账号的引用，之后的模型调用随之使用新账号。未由本插件管理的路由不会被改写，需要手动调整。
+- **删除只清理插件自己的凭据。** 删除本插件创建的账号会同时移除它的凭据引用；「默认账号」与手工配置的外部凭据不会被删除。至少保留一个账号。
+- **按账号隔离历史。** 默认账号继续使用 `state.json`，新增账号使用 `state-<id>.json`，趋势不会混入其他账号。
+- 本插件不接管对话请求，因此这里提供的是账号管理与手动切换；像同行插件那样的「输出前自动切换备用账号」需要接管模型适配器，不在本插件范围内。
+
 ## 数据与安全
 
 - **Key 不出 Host。** 浏览器只收到换算后的金额、百分比和计数；请求 OpenKodo 的是 Host 进程。
 - **日志与报错脱敏。** 所有上游文本先过 `redact()`：`ok_live_…`、`Bearer …`、邮箱地址都被抹掉。
-- **路由受 DSH 鉴权保护。** 三条路由通过 `ctx.connection.fetch.register` 挂在共享 `/api` 通道上，走 DSH 的 Admission：Host/Origin 同源检查、凭据验证、且只对 owner principal 放行 —— 外部网页无法直接调用。
+- **路由受 DSH 鉴权保护。** 四条路由通过 `ctx.connection.fetch.register` 挂在共享 `/api` 通道上，走 DSH 的 Admission：Host/Origin 同源检查、凭据验证、且只对 owner principal 放行 —— 外部网页无法直接调用。
 - **对 OpenKodo 只读。** 保存或清除 Key 修改的是 DSH 凭据库；保存模型选择会更新本地 `openkodo` 路由。用量历史也只保存在本机。
 - **邮箱只出打码形式。** 上游 `/api/plugin/usage` 会返回明文 `email`；插件在 Host 侧转成 `s***@example.com` 后才发给浏览器，完整地址不出 Host。
 
-三条路由：
+四条路由：
 
 | 方法与路径 | 作用 |
 |---|---|
 | `GET /api/openkodo-usage/summary?force=1&model=<id>` | 取用量快照 + 剩余次数估算；`force=1` 是手动刷新 |
-| `POST` / `DELETE /api/openkodo-usage/credential` | 保存 / 清除 API Key |
+| `POST` / `DELETE /api/openkodo-usage/credential` | 保存 / 清除**当前账号**的 API Key |
 | `POST /api/openkodo-usage/sync` | 把勾选的模型写入 openkodo 路由（需已有可用 Key） |
+| `POST /api/openkodo-usage/accounts` | 账号管理：`add` / `rename` / `select` / `move` / `remove` / `replace-key` |
 
 ## 剩余可调用次数
 

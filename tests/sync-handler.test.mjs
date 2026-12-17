@@ -6,6 +6,14 @@ import { apply } from '../index.js'
 const existing = { options: { id: 'openkodo' } }
 
 function start(t, declared = []) {
+  // A file, not a directory: every read of local history / account metadata in
+  // these tests misses cleanly and nothing touches the real DSH home.
+  const previous = process.env.DSH_HOME
+  process.env.DSH_HOME = fileURLToPath(import.meta.url)
+  t.after(() => {
+    if (previous === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = previous
+  })
   const routes = new Map()
   const writes = []
   const upstream = { status: 200, ids: ['alpha', 'beta'], calls: 0 }
@@ -51,13 +59,6 @@ function start(t, declared = []) {
 }
 
 test('summary only counts enabled chat models that the key can call', async (t) => {
-  // A file, not a directory: this read-only fixture cannot touch local DSH history.
-  const previous = process.env.DSH_HOME
-  process.env.DSH_HOME = fileURLToPath(import.meta.url)
-  t.after(() => {
-    if (previous === undefined) delete process.env.DSH_HOME
-    else process.env.DSH_HOME = previous
-  })
   const { summary, writes } = start(t, ['alpha', 'retired'])
   const { models } = await summary()
   assert.equal(models.chat, 2)
