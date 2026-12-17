@@ -293,4 +293,106 @@ describe('model selection through the panel slot', () => {
     assert.equal(await controller.syncModels(undefined), null)
     assert.equal(writes, 1)
   })
+
+  it('keeps saved ticks and locks model edits after a failed post-save reload until a refresh succeeds', async () => {
+    let failGets = true
+    const UPDATED = {
+      ...DATA,
+      models: {
+        ...DATA.models,
+        declared: 2,
+        rows: DATA.models.rows.map(row => row.code === 'noprice' ? { ...row, state: 'declared' } : row),
+      },
+    }
+    const ui = harness(async (_url, init) => {
+      if (init.method === 'POST') return Response.json({ ok: true, outcome: 'updated' })
+      return failGets ? new Response(null, { status: 503 }) : Response.json(UPDATED)
+    })
+    const view = data => ({ ...ui.controller.getSnapshot(), panelOpen: true, data })
+    const controls = data => ui.nodes(ui.panelOf(view(data)))
+    const text = data => ui.texts(ui.panelOf(view(data))).join(' ')
+    const boxes = data => controls(data).filter(n => n.props.type === 'checkbox')
+    const box = (data, name) => boxes(data).find(n => String(n.props['aria-label']).startsWith(name))
+    const saveButton = data => controls(data).find(n => n.tag === 'button' && n.props.children === 'models.syncSelected')
+
+    box(DATA, 'New Model').props.onChange()
+    assert.ok(saveButton(DATA), 'ticking a model offers the save button before the write')
+    await saveButton(DATA).props.onClick()
+
+    assert.equal(ui.controller.getSnapshot().syncResult.reloadFailed, true)
+    assert.match(text(DATA), /models.savedWithoutRefresh/)
+    assert.equal(box(DATA, 'New Model').props.checked, true, 'the saved tick is not reverted while the rows are old')
+    assert.ok(boxes(DATA).every(n => n.props.disabled), 'editing from stale rows is blocked')
+    assert.equal(saveButton(DATA), undefined, 'nothing can be re-saved from the stale rows')
+
+    failGets = false
+    await ui.controller.refresh()
+    const fresh = ui.controller.getSnapshot()
+    assert.equal(fresh.error, null)
+    assert.equal(fresh.syncResult, null, 'a successful read clears the reload-failed warning')
+    assert.equal(fresh.data.models.declared, 2)
+    assert.ok(boxes(fresh.data).every(n => !n.props.disabled), 'editing resumes once fresh rows arrive')
+    assert.equal(box(fresh.data, 'New Model').props.checked, true)
+    assert.equal(saveButton(fresh.data), undefined, 'the saved selection matches the reloaded route')
+  })
+
+  it('keeps the last summary stale, not blank, when saving a key succeeds but its reload fails', async () => {
+    const NOKEY = {
+      ...DATA,
+      configured: false, keySource: null, snapshot: null, trend: null, estimate: null, catalog: null, stale: false,
+      failure: { kind: 'missing-key', status: null, message: 'No OpenKodo API key is configured.', retryable: false },
+      models: { chat: null, declared: null, rows: [], missing: [], canWrite: true, reason: 'catalog-pending', fetchedAt: null, stale: false },
+    }
+    let phase = 'nokey'
+    let posts = 0
+    const ui = harness(async (_url, init) => {
+      if (init.method === 'POST') { posts += 1; return Response.json({ ok: true, configured: true }) }
+      if (phase === 'fail') return new Response(null, { status: 503 })
+      return Response.json(phase === 'nokey' ? NOKEY : DATA)
+    })
+    await ui.controller.refresh()
+    const beforeTree = ui.panelOf({ ...ui.controller.getSnapshot(), panelOpen: true })
+    assert.ok(ui.nodes(beforeTree).some(n => n.props.type === 'password'), 'the no-key summary shows the key form')
+
+    phase = 'fail'
+    assert.equal(await ui.controller.saveKey('ok_live_new'), true)
+    const after = ui.controller.getSnapshot()
+    assert.equal(posts, 1)
+    assert.equal(after.saving, false)
+    assert.equal(after.error, 'HTTP 503')
+    assert.equal(after.data.configured, false, 'the previous summary is kept instead of being blanked to null')
+    assert.equal(after.data.stale, true, 'the kept summary is marked stale')
+    assert.equal(after.keyRevision, 1)
+    const afterTree = ui.panelOf({ ...after, panelOpen: true })
+    const afterTexts = ui.texts(afterTree).join(' ')
+    assert.match(afterTexts, /panel.readFailed/)
+    assert.match(afterTexts, /panel.staleHint/)
+    assert.ok(ui.nodes(afterTree).some(n => n.props.type === 'password'), 'the key form stays reachable')
+
+    phase = 'ok'
+    await ui.controller.refresh()
+    const recovered = ui.controller.getSnapshot()
+    assert.equal(recovered.error, null)
+    assert.equal(recovered.data.configured, true)
+    assert.equal(recovered.data.stale, false)
+  })
+
+  it('keeps the previous summary stale, not blank, when clearing a key succeeds but its reload fails', async () => {
+    let cleared = false
+    let deletes = 0
+    const ui = harness(async (_url, init) => {
+      if (init.method === 'DELETE') { deletes += 1; cleared = true; return Response.json({ ok: true, configured: false }) }
+      if (cleared) return new Response(null, { status: 503 })
+      return Response.json(DATA)
+    })
+    await ui.controller.refresh()
+    assert.equal(await ui.controller.clearKey(), true)
+    const after = ui.controller.getSnapshot()
+    assert.equal(deletes, 1)
+    assert.equal(after.error, 'HTTP 503')
+    assert.equal(after.saving, false)
+    assert.ok(after.data, 'the previous summary is not dropped')
+    assert.equal(after.data.stale, true)
+    assert.equal(after.keyRevision, 1)
+  })
 })

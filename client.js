@@ -284,7 +284,7 @@ window.__ModuleLoader__.load({
     'models.cancel': '取消',
     'models.syncRemoved': '已移除 openkodo 路由，当前未启用任何模型。',
     'models.dirtyHint': '启用 {add} 个 · 停用 {remove} 个',
-    'models.savedWithoutRefresh': '已保存，但列表刷新失败。请刷新面板核对。',
+    'models.savedWithoutRefresh': '已保存，但列表刷新失败，编辑已暂停。请点击「刷新」重新载入后继续。',
     'models.searchPlaceholder': '搜索模型名称或 ID…',
     'models.filterAll': '全部',
     'models.filterDeclared': '已启用',
@@ -491,7 +491,7 @@ window.__ModuleLoader__.load({
     'models.cancel': 'Cancel',
     'models.syncRemoved': 'Removed openkodo route; no models enabled.',
     'models.dirtyHint': 'Enable: {add} · Disable: {remove}',
-    'models.savedWithoutRefresh': 'Saved, but the list could not reload. Refresh the panel to verify.',
+    'models.savedWithoutRefresh': 'Saved, but the list could not reload. Editing is paused; click Refresh to reload before continuing.',
     'models.searchPlaceholder': 'Search name or ID',
     'models.filterAll': 'All',
     'models.filterDeclared': 'Enabled',
@@ -1084,7 +1084,11 @@ window.__ModuleLoader__.load({
           if (!res.ok) throw new Error('HTTP ' + res.status)
           const body = await res.json()
           if (disposed) return null
-          emit({ phase: 'ready', data: body, error: null, refreshing: false, modelsRefreshing: false, keyError: null })
+          emit({
+            phase: 'ready', data: body, error: null, refreshing: false, modelsRefreshing: false, keyError: null,
+            // A fresh summary replaces the stale rows a saved-but-unreloaded write left behind.
+            ...(state.syncResult && state.syncResult.reloadFailed === true ? { syncResult: null } : {}),
+          })
           return body
         } catch (error) {
           if (disposed) return null
@@ -1157,8 +1161,9 @@ window.__ModuleLoader__.load({
           }
           // Sync has already validated the catalogue; only re-read the local route.
           const refreshed = await reloadAfterWrite(false)
-          emit({ syncing: false, syncResult: { ...body, reloadFailed: refreshed === null } })
-          return body
+          const reloadFailed = refreshed === null
+          emit({ syncing: false, syncResult: { ...body, reloadFailed } })
+          return { ...body, reloadFailed }
         } catch (error) {
           emit({ syncing: false, syncResult: { ok: false, reason: 'write-failed', message: String(error && error.message || error) } })
           return null
@@ -1181,7 +1186,12 @@ window.__ModuleLoader__.load({
             return false
           }
           const data = await reloadAfterWrite(true)
-          emit({ data, saving: false, keyError: null, keyRevision: state.keyRevision + 1, syncResult: null })
+          // A failed follow-up read is reported through error. Keep the last
+          // summary, marked stale, instead of blanking the panel and its key form.
+          emit({
+            ...(data === null ? (state.data === null ? {} : { data: { ...state.data, stale: true } }) : { data }),
+            saving: false, keyError: null, keyRevision: state.keyRevision + 1, syncResult: null,
+          })
           return true
         } catch (error) {
           emit({ saving: false, keyError: String(error && error.message || error) })
@@ -1198,7 +1208,12 @@ window.__ModuleLoader__.load({
             return false
           }
           const data = await reloadAfterWrite(true)
-          emit({ data, saving: false, keyError: null, keyRevision: state.keyRevision + 1, syncResult: null })
+          // Same as saveKey: the credential change succeeded, so a failed read
+          // must leave the last summary on screen (marked stale) for a retry.
+          emit({
+            ...(data === null ? (state.data === null ? {} : { data: { ...state.data, stale: true } }) : { data }),
+            saving: false, keyError: null, keyRevision: state.keyRevision + 1, syncResult: null,
+          })
           return true
         } catch (error) {
           emit({ saving: false, keyError: String(error && error.message || error) })
@@ -1588,7 +1603,7 @@ window.__ModuleLoader__.load({
     const syncResult = state.syncResult
     const syncNote = syncResult === null || syncResult === undefined ? null : (() => {
       if (syncResult.ok === true) {
-        if (syncResult.reloadFailed && state.error) return h('div', { className: 'oku-alert', role: 'alert' }, t('models.savedWithoutRefresh'))
+        if (syncResult.reloadFailed === true) return h('div', { className: 'oku-alert', role: 'alert' }, t('models.savedWithoutRefresh'))
         const key = syncResult.outcome === 'created' ? 'models.syncCreated'
           : syncResult.outcome === 'updated' ? 'models.syncUpdated'
             : syncResult.outcome === 'removed' ? 'models.syncRemoved'
@@ -1611,6 +1626,11 @@ window.__ModuleLoader__.load({
     // the live host, even when they are hidden by a search or status filter.
     const canWrite = parity?.canWrite === true
     const busy = Boolean(state.syncing || state.saving || state.modelsRefreshing)
+    // A successful write whose follow-up read failed leaves rows describing the
+    // previous route. Editing from them could drop what was just saved, so stay
+    // read-only until a fresh summary replaces them.
+    const staleAfterSave = syncResult !== null && syncResult !== undefined && syncResult.reloadFailed === true
+    const locked = busy || staleAfterSave
     const selectable = row => row.state === 'declared' || row.state === 'missing'
     const selectableRows = parityRows.filter(selectable)
     const extraRows = parityRows.filter(row => row.state === 'extra')
@@ -1640,7 +1660,7 @@ window.__ModuleLoader__.load({
         return
       }
       const result = await controller.syncModels(tickedCodes)
-      if (result?.ok) setOverrides({})
+      if (result?.ok === true && result.reloadFailed !== true) setOverrides({})
       setConfirmRemoval(false)
     }
 
@@ -1759,12 +1779,12 @@ window.__ModuleLoader__.load({
                       !canWrite || selectableRows.length === 0 ? null : h('div', { className: 'oku-parity-actions' },
                         h('button', {
                           type: 'button', className: 'oku-btn oku-btn-sm',
-                          disabled: busy || visibleSelectable.every(isTicked),
+                          disabled: locked || visibleSelectable.every(isTicked),
                           onClick: () => changeSelection(visibleSelectable, true),
                         }, t(filtered ? 'models.selectVisible' : 'models.selectAll')),
                         h('button', {
                           type: 'button', className: 'oku-btn oku-btn-sm',
-                          disabled: busy || !visibleSelectable.some(isTicked),
+                          disabled: locked || !visibleSelectable.some(isTicked),
                           onClick: () => changeSelection(visibleSelectable, false),
                         }, t(filtered ? 'models.clearVisible' : 'models.selectNone'))))),
                   visibleParityRows.length === 0
@@ -1813,7 +1833,7 @@ window.__ModuleLoader__.load({
                                 : h('span', { className: 'oku-model-check-label', title: label },
                                     h('input', {
                                       type: 'checkbox', className: 'oku-parity-check',
-                                      checked: ticked, disabled: busy || !canWrite,
+                                      checked: ticked, disabled: locked || !canWrite,
                                       'aria-label': row.name + ' · ' + label,
                                       onChange: () => changeSelection([row], !ticked),
                                     })),
@@ -1885,7 +1905,7 @@ window.__ModuleLoader__.load({
             needsSync || syncNote
               ? h('div', { key: 'sync', className: 'oku-sync-dock' },
                   syncNote,
-                  !needsSync ? null : h('div', { className: 'oku-sync-bar' },
+                  !needsSync || staleAfterSave ? null : h('div', { className: 'oku-sync-bar' },
                     h('div', { className: 'oku-sync-summary', role: 'status' },
                       confirming ? t('models.removePrompt') : [
                         selectionDirty ? h('span', { key: 'changes' }, t('models.dirtyHint', { add: fmtCount(added), remove: fmtCount(removed) })) : null,
