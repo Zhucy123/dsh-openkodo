@@ -5,9 +5,6 @@
   "description": "OpenKodo quota panel for DeepSeek Harness: balance, rolling windows, 30-day usage, and one-click model sync into the openkodo route.",
   "type": "module",
   "icon": "icon.svg",
-  "engines": {
-    "dsh": "^0.2.3-alpha.4"
-  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
