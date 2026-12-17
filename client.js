@@ -113,6 +113,7 @@ window.__ModuleLoader__.load({
     'panel.title': 'OpenKodo 额度总览',
     'panel.close': '关闭',
     'panel.refresh': '刷新',
+    'panel.readFailed': '读取面板失败（{message}），请点击刷新重试。',
     'panel.refreshing': '刷新中…',
     'panel.updated': '更新于',
     'panel.stale': '缓存快照',
@@ -233,9 +234,10 @@ window.__ModuleLoader__.load({
     'models.parity': '已启用 {declared} / {chat} 个对话模型',
     'models.parityNoDeclared': '当前 Key 可调用 {chat} 个对话模型',
     'models.parityPending': '正在拉取官网模型目录…',
+    'models.keyRequired': '配置 API Key 后可查看可用模型。',
     'models.parityFailed': '模型目录拉取失败，暂时无法核对。',
     'models.parityStale': '当前列表来自 {when} 的缓存目录（最近一次同步失败），请点击「刷新官网目录」重试。',
-    'models.hint': '勾选需要启用的模型后，点击下方「保存选择」同步到 openkodo 路由；价格、上下文、思考档位与图片支持均同步自官网目录。',
+    'models.hint': '批量操作只影响当前结果。保存时会写入所有已选模型，包括筛选隐藏的模型。',
     'models.priceIn': '输入 ${v}/M',
     'models.priceCached': '缓存 ${v}/M',
     'models.priceOut': '输出 ${v}/M',
@@ -263,17 +265,26 @@ window.__ModuleLoader__.load({
     'models.state.missing': '未启用',
     'models.state.extra': '不可用',
     'models.state.unknown': '状态未知',
-    'models.allDeclared': '所有可用对话模型均已启用。',
+    'models.noChat': '当前 Key 没有可用的对话模型。',
+    'models.state.add': '待启用',
+    'models.state.remove': '待停用',
     'models.billingSubscription': '订阅内',
     'models.billingWallet': '走余额',
     'models.visionYes': '支持图片',
     'models.visionNo': '仅文本',
     'models.selectAll': '全选',
     'models.selectNone': '全不选',
+    'models.selectVisible': '选中当前结果',
+    'models.clearVisible': '取消选中当前结果',
+    'models.selection': '已选 {n} · 显示 {visible}/{total}',
     'models.syncSelected': '保存选择（{n} 个）',
-    'models.syncNone': '保存选择（停用全部模型）',
+    'models.syncNone': '移除路由…',
+    'models.removePrompt': '将移除 openkodo 路由和它的全部模型，保留 API Key。',
+    'models.confirmRemove': '确认移除',
+    'models.cancel': '取消',
     'models.syncRemoved': '已移除 openkodo 路由，当前未启用任何模型。',
-    'models.dirtyHint': '勾选已修改，请点击右侧按钮保存至 openkodo 路由。',
+    'models.dirtyHint': '启用 {add} 个 · 停用 {remove} 个',
+    'models.savedWithoutRefresh': '已保存，但列表刷新失败，编辑已暂停。请点击「刷新」重新载入后继续。',
     'models.searchPlaceholder': '搜索模型名称或 ID…',
     'models.filterAll': '全部',
     'models.filterDeclared': '已启用',
@@ -287,7 +298,7 @@ window.__ModuleLoader__.load({
     'models.noMatch': '没有符合当前筛选条件的模型。',
     'models.clearFilters': '清空筛选',
     'models.resetChanges': '撤销修改',
-    'models.extraHint': '路由中存在 {n} 个当前 Key 无法调用的失效模型，点击右侧按钮可一键清理。',
+    'models.extraHint': '保存时移除 {n} 个不可用模型',
     'models.cleanExtra': '清理失效模型（{n} 个）',
     'models.offpeakTag': '闲时价',
     'models.standardTip': '标准价：输入 ${in}/M · 输出 ${out}/M',
@@ -309,6 +320,7 @@ window.__ModuleLoader__.load({
     'panel.title': 'OpenKodo usage overview',
     'panel.close': 'Close',
     'panel.refresh': 'Refresh',
+    'panel.readFailed': 'Panel unavailable ({message}). Click Refresh to retry.',
     'panel.refreshing': 'Refreshing…',
     'panel.updated': 'Updated',
     'panel.stale': 'Cached snapshot',
@@ -429,9 +441,10 @@ window.__ModuleLoader__.load({
     'models.parity': '{declared} / {chat} chat models enabled',
     'models.parityNoDeclared': '{chat} callable chat models',
     'models.parityPending': 'Syncing official model catalogue…',
+    'models.keyRequired': 'Configure an API key to see available models.',
     'models.parityFailed': 'Unable to fetch catalogue for comparison.',
     'models.parityStale': 'Showing cached catalogue from {when} (last sync failed). Click Refresh catalogue to retry.',
-    'models.hint': 'Select models to enable, then click Save below to sync to the openkodo route. Pricing, context, effort levels, and vision support come from the official catalogue.',
+    'models.hint': 'Bulk actions affect only visible results. Saving includes every selected model, even when hidden by a filter.',
     'models.priceIn': 'in ${v}/M',
     'models.priceCached': 'cached ${v}/M',
     'models.priceOut': 'out ${v}/M',
@@ -459,18 +472,27 @@ window.__ModuleLoader__.load({
     'models.state.missing': 'Disabled',
     'models.state.extra': 'Unavailable',
     'models.state.unknown': 'Unknown',
-    'models.allDeclared': 'All callable chat models are enabled.',
+    'models.noChat': 'No chat models are available for this key.',
+    'models.state.add': 'To enable',
+    'models.state.remove': 'To disable',
     'models.billingSubscription': 'In subscription',
     'models.billingWallet': 'Wallet balance',
     'models.visionYes': 'images',
     'models.visionNo': 'text only',
     'models.selectAll': 'Select all',
     'models.selectNone': 'Select none',
-    'models.syncSelected': 'Save selection ({n} models)',
-    'models.syncNone': 'Save selection (disable all)',
+    'models.selectVisible': 'Select results',
+    'models.clearVisible': 'Deselect results',
+    'models.selection': 'Selected: {n} · Showing {visible}/{total}',
+    'models.syncSelected': 'Save selection ({n})',
+    'models.syncNone': 'Remove route…',
+    'models.removePrompt': 'Remove the entire openkodo route and all of its models from the picker?',
+    'models.confirmRemove': 'Confirm removal',
+    'models.cancel': 'Cancel',
     'models.syncRemoved': 'Removed openkodo route; no models enabled.',
-    'models.dirtyHint': 'Selection changed. Click Save on the right to update the openkodo route.',
-    'models.searchPlaceholder': 'Search model name or ID…',
+    'models.dirtyHint': 'Enable: {add} · Disable: {remove}',
+    'models.savedWithoutRefresh': 'Saved, but the list could not reload. Editing is paused; click Refresh to reload before continuing.',
+    'models.searchPlaceholder': 'Search name or ID',
     'models.filterAll': 'All',
     'models.filterDeclared': 'Enabled',
     'models.filterMissing': 'Disabled',
@@ -483,7 +505,7 @@ window.__ModuleLoader__.load({
     'models.noMatch': 'No models match the current filter.',
     'models.clearFilters': 'Reset filters',
     'models.resetChanges': 'Discard',
-    'models.extraHint': '{n} unavailable model(s) remain in the route; click right to clean up.',
+    'models.extraHint': 'Saving removes {n} unavailable model(s)',
     'models.cleanExtra': 'Remove unavailable ({n})',
     'models.offpeakTag': 'Off-peak',
     'models.standardTip': 'Standard: in ${in}/M · out ${out}/M',
@@ -829,16 +851,16 @@ window.__ModuleLoader__.load({
     '.oku-parity-summary{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}',
     '.oku-parity-title{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;min-width:0}',
     '.oku-parity-status{font-size:11px;font-weight:400;color:var(--dsw-alias-label-tertiary,#8b949e);font-variant-numeric:tabular-nums}',
-    '.oku-parity-actions{display:flex;align-items:center;gap:6px;flex:none;flex-wrap:wrap}',
+    '.oku-selection{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary,#57606a)}',
+    '.oku-parity-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
     '.oku-parity-refresh{flex:none}',
     // Sticky inside the panel's scroll area: with a long model list the search
     // and filters would scroll away, forcing the reader to scroll back to change
-    // one. The opaque background keeps cards from showing through, and the
-    // negative top cancels the body's padding so it parks flush under the header.
-    '.oku-model-toolbar{position:sticky;top:-18px;z-index:4;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-6px -4px 0;padding:12px 4px 10px;background:var(--dsw-alias-bg-layer-1,#fff)}',
+    // one. Keep the search input and its keyboard focus ring fully visible.
+    '.oku-model-toolbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-6px 0 0;padding:12px 0 10px;background:var(--dsw-alias-bg-layer-1,#fff)}',
     // A hairline that reads as "controls above, list below" whether or not the
     // toolbar is currently stuck; no scroll listener needed for the divider.
-    '.oku-model-toolbar::after{content:"";position:absolute;inset-inline:-16px;bottom:0;height:1px;background:var(--dsw-alias-border-l1,rgba(128,128,128,.16))}',
+    '.oku-model-toolbar::after{content:"";position:absolute;inset-inline:0;bottom:0;height:1px;background:var(--dsw-alias-border-l1,rgba(128,128,128,.16))}',
     '.oku-search-input{flex:1;min-width:160px;min-block-size:28px;padding:4px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.26));background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,#1f2328);font-size:12px;font-family:inherit}',
     '.oku-search-input:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#4176e6);outline-offset:1px}',
     '.oku-filter-group{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}',
@@ -846,14 +868,16 @@ window.__ModuleLoader__.load({
     '.oku-filter-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}',
     '.oku-filter-btn[aria-pressed="true"]{border-color:color-mix(in oklab,var(--dsw-alias-state-business-primary,#4176e6) 35%,transparent);background:color-mix(in oklab,var(--dsw-alias-state-business-primary,#4176e6) 11%,transparent);color:var(--dsw-alias-state-business-primary,#4176e6);font-weight:600}',
     '.oku-filter-btn:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#4176e6);outline-offset:1px}',
+    '.oku-model-toolbar .oku-select:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary,#4176e6);outline-offset:1px}',
     '.oku-parity-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}',
     '.oku-model-card{display:flex;flex-direction:column;gap:7px;padding:11px 12px;border-radius:11px;border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.22));background:var(--dsw-alias-bg-layer-1,#fff);cursor:pointer;transition:background .12s ease,border-color .12s ease,box-shadow .12s ease,opacity .12s ease;min-width:0}',
-    '.oku-model-card:not(:has(.oku-parity-check:checked)):not(.oku-model-card-extra){opacity:.78}',
+    '.oku-model-card:not(:has(.oku-parity-check:checked)):not(.oku-model-card-extra):not(.oku-model-card-changed){opacity:.86}',
     '.oku-model-card:hover{opacity:1;border-color:var(--dsw-alias-border-l3,rgba(128,128,128,.38));background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.05))}',
     '.oku-model-card:has(.oku-parity-check:checked){opacity:1;border-color:color-mix(in oklab,var(--dsw-alias-state-business-primary,#4176e6) 30%,var(--dsw-alias-border-l2,rgba(128,128,128,.22)));background:color-mix(in oklab,var(--dsw-alias-state-business-primary,#4176e6) 3%,var(--dsw-alias-bg-layer-1,#fff));box-shadow:0 1px 2px rgba(0,0,0,.04)}',
     '.oku-model-card.oku-model-card-changed{opacity:1;border-color:color-mix(in oklab,var(--dsw-alias-state-warn-primary,#d29922) 65%,var(--dsw-alias-border-l2,rgba(128,128,128,.26)));background:color-mix(in oklab,var(--dsw-alias-state-warn-primary,#d29922) 6%,var(--dsw-alias-bg-layer-1,#fff))}',
     '.oku-model-card:has(.oku-parity-check:focus-visible){outline:2px solid var(--dsw-alias-state-business-primary,#4176e6);outline-offset:1px}',
-    '.oku-model-card-extra{cursor:default;opacity:.85}',
+    '.oku-model-card-extra{opacity:.85}',
+    '.oku-model-card:not(label),.oku-model-card:has(.oku-parity-check:disabled),.oku-parity-check:disabled{cursor:default}',
     '.oku-model-card-extra:hover{background:var(--dsw-alias-bg-layer-1,#fff);border-color:var(--dsw-alias-border-l2,rgba(128,128,128,.22))}',
     // The name owns the first row; the badges wrap to the next line when they
     // cannot fit beside it, so a long model name is never squeezed to nothing
@@ -864,8 +888,9 @@ window.__ModuleLoader__.load({
     '.oku-parity-tick{flex:none;width:14px;text-align:center;font-size:12px;line-height:1;color:var(--dsw-alias-state-success-primary,#2da44e)}',
     '.oku-parity-tick-off{color:var(--dsw-alias-state-error-primary,#cf222e)}',
     '.oku-model-name{font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 140px}',
-    '.oku-model-tail{display:flex;align-items:center;gap:5px;flex:none;margin-inline-start:auto}',
+    '.oku-model-tail{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;margin-inline-start:auto}',
     '.oku-state-pill{font-size:10px;padding:1px 6px;border-radius:999px;font-weight:500;white-space:nowrap;background:transparent;border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.28));color:var(--dsw-alias-label-tertiary,#8b949e)}',
+    '.oku-state-pill.is-pending{font-weight:650;border-color:transparent;background:var(--dsw-alias-state-warn-tertiary,rgba(210,153,34,.16));color:var(--dsw-alias-state-warn-label,#9a6700)}',
     '.oku-state-pill.is-declared{border-color:transparent;background:var(--dsw-alias-state-success-tertiary,rgba(45,164,78,.13));color:var(--dsw-alias-state-success-primary,#2da44e)}',
     '.oku-state-pill.is-extra{border-color:transparent;background:color-mix(in oklab,var(--dsw-alias-state-error-primary,#cf222e) 12%,transparent);color:var(--dsw-alias-state-error-primary,#cf222e)}',
     // Capability badge (images): a positive fact about the model, so it stays
@@ -902,8 +927,13 @@ window.__ModuleLoader__.load({
     '.oku-spec-v{font-weight:600;color:var(--dsw-alias-label-secondary,#57606a)}',
     '.oku-model-efforts{color:var(--dsw-alias-label-tertiary,#8b949e);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.oku-meta-dot{opacity:.45}',
-    '.oku-sync-bar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in oklab,var(--dsw-alias-state-warn-primary,#d29922) 55%,transparent);background:color-mix(in oklab,var(--dsw-alias-state-warn-primary,#d29922) 8%,var(--dsw-alias-bg-layer-1,#fff));box-shadow:0 4px 16px rgba(0,0,0,.08)}',
-    '.oku-sync-row{display:flex;justify-content:flex-end;gap:8px;flex:none;margin-inline-start:auto}',
+    '.oku-sync-dock{position:sticky;bottom:0;z-index:5;display:grid;gap:6px;min-width:0;border-radius:10px;background:var(--dsw-alias-bg-layer-1,#fff);overflow-wrap:anywhere}',
+    '.oku-sync-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in oklab,var(--dsw-alias-state-warn-primary,#d29922) 55%,transparent);background:color-mix(in oklab,var(--dsw-alias-state-warn-primary,#d29922) 8%,var(--dsw-alias-bg-layer-1,#fff));box-shadow:0 4px 16px rgba(0,0,0,.08)}',
+    '.oku-sync-summary{display:flex;flex-direction:column;gap:2px;flex:1 1 170px;font-size:12px;line-height:1.45;font-weight:550;font-variant-numeric:tabular-nums}',
+    '.oku-sync-row{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-inline-start:auto}',
+    '.oku-btn-remove{color:var(--dsw-alias-state-error-primary,#cf222e);border-color:currentColor}',
+    '.oku-model-card,.oku-parity-check{scroll-margin-block:110px 90px}',
+    '.oku-parity .oku-note,.oku-parity-status{color:var(--dsw-alias-label-secondary,#57606a)}',
     '.oku-callout-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}',
     '.oku-link{border:0;background:none;padding:0;color:var(--dsw-alias-state-business-primary,#4176e6);font-size:11px;font-family:inherit;cursor:pointer;text-decoration:underline}',
 
@@ -932,7 +962,9 @@ window.__ModuleLoader__.load({
 
     // Responsive container queries & viewport fallbacks
     '@container oku-panel (max-width:640px){.oku-overview{grid-template-columns:minmax(0,1fr)}.oku-windows-grid{grid-template-columns:minmax(0,1fr)}.oku-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.oku-trend-main{grid-template-columns:minmax(0,1fr)}.oku-models-grid{grid-template-columns:minmax(0,1fr)}.oku-parity-list{grid-template-columns:minmax(0,1fr)}}',
-    '@container oku-panel (max-width:420px){.oku-stats{grid-template-columns:minmax(0,1fr)}.oku-status-pill{display:none}.oku-mini{grid-template-columns:minmax(72px,110px) minmax(0,1fr) auto}}',
+    '@container oku-panel (max-width:640px){.oku-model-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto}.oku-search-input{min-width:0;width:100%;box-sizing:border-box}.oku-filter-group,.oku-selection{grid-column:1/-1}.oku-filter-btn{flex:1 0 auto}.oku-model-card,.oku-parity-check{scroll-margin-block:165px 130px}}',
+    '@container oku-panel (max-width:420px){.oku-head{gap:6px;padding-inline:12px}.oku-head-actions .oku-btn{padding-inline:8px}.oku-title{font-size:14px;line-height:1.25;white-space:normal}.oku-body{padding-inline:12px}.oku-sync-row .oku-btn{white-space:normal;padding-inline:7px}.oku-parity-actions{gap:4px}.oku-parity-actions .oku-btn{padding-inline:7px}.oku-stats{grid-template-columns:minmax(0,1fr)}.oku-status-pill{display:none}.oku-mini{grid-template-columns:minmax(72px,110px) minmax(0,1fr) auto}}',
+    '@media (max-height:540px){.oku-model-toolbar,.oku-sync-dock{position:static}}',
     '@media (max-width:520px){.oku-bars{display:none}.oku-backdrop{padding:10px}.oku-panel{max-height:92dvh}}',
     '@media (prefers-reduced-motion:reduce){.oku-chip,.oku-foot,.oku-foot-block,.oku-btn,.oku-fill,.oku-model-card,.oku-seg-btn,.oku-filter-btn{transition:none}}',
     '@media (forced-colors:active){.oku-track,.oku-mini-track,.oku-rail-bar{border:1px solid CanvasText}.oku-fill,.oku-rail-fill{background:Highlight}.oku-seg-btn.is-on,.oku-filter-btn[aria-pressed="true"],.oku-model-card:has(.oku-parity-check:checked){outline:2px solid Highlight}}',
@@ -968,7 +1000,8 @@ window.__ModuleLoader__.load({
       saving: false,
       syncing: false,
       syncResult: null,
-      // A separate flag from `refreshing`: the model list is re-read only on
+      keyRevision: 0,
+      // A separate flag from `refreshing`: the model list can be re-read on
       // demand, so the two spinners never share a state.
       modelsRefreshing: false,
       placementOverride: readPlacement(),
@@ -1026,14 +1059,11 @@ window.__ModuleLoader__.load({
     }
 
     // `force` refreshes the usage snapshot; `models` refreshes the catalogue.
-    // They are separate requests on purpose: the numbers above refresh on their
-    // own schedule, while the model list is only re-read when the reader clicks
-    // "refresh models", so a poll never re-fetches a list that changes on the
-    // order of days.
+    // Usage and catalogue have separate cache lifetimes on the host.
     const load = async (force, models, paramsChanged) => {
       if (disposed) return null
       const kind = force === true ? 'force' : (models === true ? 'models' : (paramsChanged === true ? 'params' : 'poll'))
-      if (inFlight !== null) {
+      while (inFlight !== null) {
         if (kind === 'poll' || kind === inFlightKind) return inFlight
         await inFlight.catch(() => {})
         if (disposed) return null
@@ -1054,7 +1084,11 @@ window.__ModuleLoader__.load({
           if (!res.ok) throw new Error('HTTP ' + res.status)
           const body = await res.json()
           if (disposed) return null
-          emit({ phase: 'ready', data: body, error: null, refreshing: false, modelsRefreshing: false, keyError: null })
+          emit({
+            phase: 'ready', data: body, error: null, refreshing: false, modelsRefreshing: false, keyError: null,
+            // A fresh summary replaces the stale rows a saved-but-unreloaded write left behind.
+            ...(state.syncResult && state.syncResult.reloadFailed === true ? { syncResult: null } : {}),
+          })
           return body
         } catch (error) {
           if (disposed) return null
@@ -1067,6 +1101,13 @@ window.__ModuleLoader__.load({
         }
       })()
       return inFlight
+    }
+
+    // A GET already running at write time may still describe the old profile.
+    // Never satisfy the post-write refresh with that old request.
+    const reloadAfterWrite = async (refreshUsage) => {
+      if (inFlight !== null) await inFlight
+      return load(refreshUsage)
     }
 
     return {
@@ -1100,8 +1141,10 @@ window.__ModuleLoader__.load({
       openPanel() { emit({ panelOpen: true, keyError: null }); void load(true) },
       closePanel: () => emit({ panelOpen: false }),
       togglePanel() { state.panelOpen ? this.closePanel() : this.openPanel() },
+      clearSyncResult() { if (state.syncResult) emit({ syncResult: null }) },
       /** Write the ticked chat models into the managed route. `models` is a code list. */
       async syncModels(models) {
+        if (state.syncing || state.saving || !Array.isArray(models)) return null
         emit({ syncing: true, syncResult: null })
         try {
           const res = await fetch(SYNC_URL, {
@@ -1109,13 +1152,18 @@ window.__ModuleLoader__.load({
             credentials: 'same-origin',
             headers: { 'content-type': 'application/json', accept: 'application/json' },
             signal: fetchSignal(),
-            body: JSON.stringify({ models: Array.isArray(models) ? models : [] }),
+            body: JSON.stringify({ models }),
           })
-          const body = await res.json().catch(() => ({}))
-          emit({ syncing: false, syncResult: body })
-          // The route changed, so the picker and the parity list both changed.
-          await load(true)
-          return body
+          const body = await res.json().catch(() => null)
+          if (!res.ok || body?.ok !== true) {
+            emit({ syncing: false, syncResult: { ok: false, reason: body?.reason, message: body?.message || 'HTTP ' + res.status } })
+            return null
+          }
+          // Sync has already validated the catalogue; only re-read the local route.
+          const refreshed = await reloadAfterWrite(false)
+          const reloadFailed = refreshed === null
+          emit({ syncing: false, syncResult: { ...body, reloadFailed } })
+          return { ...body, reloadFailed }
         } catch (error) {
           emit({ syncing: false, syncResult: { ok: false, reason: 'write-failed', message: String(error && error.message || error) } })
           return null
@@ -1137,8 +1185,13 @@ window.__ModuleLoader__.load({
             emit({ saving: false, keyError: body.reason || 'HTTP ' + res.status })
             return false
           }
-          emit({ saving: false, keyError: null })
-          await load(true)
+          const data = await reloadAfterWrite(true)
+          // A failed follow-up read is reported through error. Keep the last
+          // summary, marked stale, instead of blanking the panel and its key form.
+          emit({
+            ...(data === null ? (state.data === null ? {} : { data: { ...state.data, stale: true } }) : { data }),
+            saving: false, keyError: null, keyRevision: state.keyRevision + 1, syncResult: null,
+          })
           return true
         } catch (error) {
           emit({ saving: false, keyError: String(error && error.message || error) })
@@ -1154,8 +1207,13 @@ window.__ModuleLoader__.load({
             emit({ saving: false, keyError: body.reason || 'HTTP ' + res.status })
             return false
           }
-          emit({ saving: false, keyError: null })
-          await load(true)
+          const data = await reloadAfterWrite(true)
+          // Same as saveKey: the credential change succeeded, so a failed read
+          // must leave the last summary on screen (marked stale) for a retry.
+          emit({
+            ...(data === null ? (state.data === null ? {} : { data: { ...state.data, stale: true } }) : { data }),
+            saving: false, keyError: null, keyRevision: state.keyRevision + 1, syncResult: null,
+          })
           return true
         } catch (error) {
           emit({ saving: false, keyError: String(error && error.message || error) })
@@ -1534,6 +1592,7 @@ window.__ModuleLoader__.load({
   function ParitySection(props) {
     const { parity, parityRows, state, t, controller, modelQuery, modelFilter, modelSort, setModelQuery, setModelFilter, setModelSort } = props
     const [overrides, setOverrides] = React.useState({})
+    const [confirmRemoval, setConfirmRemoval] = React.useState(false)
 
     // ---- model parity -------------------------------------------------------
 
@@ -1541,12 +1600,10 @@ window.__ModuleLoader__.load({
     // and its adapters emit text only, so an image or video generator could never
     // be routed; counting it would make the account look richer than the picker
     // can ever be.
-    // Every chat model, with its state. The list is the answer to "what is wired
-    // in": the configured rows and the missing ones are read in one place, and the
-    // button writes the missing ones into the route this plugin owns.
     const syncResult = state.syncResult
     const syncNote = syncResult === null || syncResult === undefined ? null : (() => {
       if (syncResult.ok === true) {
+        if (syncResult.reloadFailed === true) return h('div', { className: 'oku-alert', role: 'alert' }, t('models.savedWithoutRefresh'))
         const key = syncResult.outcome === 'created' ? 'models.syncCreated'
           : syncResult.outcome === 'updated' ? 'models.syncUpdated'
             : syncResult.outcome === 'removed' ? 'models.syncRemoved'
@@ -1565,33 +1622,47 @@ window.__ModuleLoader__.load({
         h('span', null, t(key, { message: syncResult.message || '' })))
     })()
 
-    // Every chat model is a checkbox, and the tick means "this model is in the
-    // route" — so a wired model starts ticked and can be unticked to take it out.
-    // The list is the model picker's own contents, not a report about them: the
-    // button writes exactly the ticked set, which is what makes dropping one model
-    // without touching the rest a single click.
-    // A state of 'extra' (in the route but unreachable by this key) cannot be fixed
-    // by ticking it, so it stays a fixed mark rather than a control.
-    const selectableRows = parityRows.filter(row => row.state !== 'extra' && row.state !== 'unknown')
+    // A filter scopes edits, not the saved route. Untouched rows keep following
+    // the live host, even when they are hidden by a search or status filter.
+    const canWrite = parity?.canWrite === true
+    const busy = Boolean(state.syncing || state.saving || state.modelsRefreshing)
+    // A successful write whose follow-up read failed leaves rows describing the
+    // previous route. Editing from them could drop what was just saved, so stay
+    // read-only until a fresh summary replaces them.
+    const staleAfterSave = syncResult !== null && syncResult !== undefined && syncResult.reloadFailed === true
+    const locked = busy || staleAfterSave
+    const selectable = row => row.state === 'declared' || row.state === 'missing'
+    const selectableRows = parityRows.filter(selectable)
     const extraRows = parityRows.filter(row => row.state === 'extra')
-    // Store only the reader's own edits, never a copy of the initial answer: a copy
-    // taken at mount would freeze the first answer and leave a model that arrived
-    // with a later refresh unticked. A row with no edit reads its real state, so the
-    // checkboxes always follow the route as it is now.
-    // (declared at the top of Panel with the other hooks)
-    // 'declared' is in the route; 'missing' is callable but not wired in yet.
-    // A model that is not wired in starts unticked: the reader decides what to add.
-    const isTicked = (row) => (overrides[row.code] === undefined ? row.state === 'declared' : overrides[row.code] === true)
-    const tickedCodes = selectableRows.filter(row => isTicked(row)).map(row => row.code)
-    // Whether the ticks differ from what the route already holds, or unavailable
-    // 'extra' models remain in the route to clean up.
-    const selectionDirty = selectableRows.some(row => isTicked(row) !== (row.state === 'declared'))
-    const needsSync = selectionDirty || extraRows.length > 0
-    const toggle = (row) => setOverrides(prev => {
-      const current = prev[row.code] === undefined ? row.state === 'declared' : prev[row.code] === true
-      return { ...prev, [row.code]: !current }
-    })
-    const setAll = (on) => setOverrides(Object.fromEntries(selectableRows.map(row => [row.code, on])))
+    const isTicked = row => Object.hasOwn(overrides, row.code) ? overrides[row.code] : row.state === 'declared'
+    const tickedCodes = selectableRows.filter(isTicked).map(row => row.code)
+    const added = selectableRows.filter(row => row.state === 'missing' && isTicked(row)).length
+    const removed = selectableRows.filter(row => row.state === 'declared' && !isTicked(row)).length
+    const selectionDirty = added + removed > 0
+    const needsSync = canWrite && (selectionDirty || extraRows.length > 0)
+    const removing = tickedCodes.length === 0
+    const confirming = removing && confirmRemoval
+    const changeSelection = (rows, on) => {
+      controller.clearSyncResult()
+      setConfirmRemoval(false)
+      setOverrides(prev => {
+        const next = { ...prev }
+        for (const row of rows) {
+          if (on === (row.state === 'declared')) delete next[row.code]
+          else next[row.code] = on
+        }
+        return next
+      })
+    }
+    const save = async () => {
+      if (removing && !confirming) {
+        setConfirmRemoval(true)
+        return
+      }
+      const result = await controller.syncModels(tickedCodes)
+      if (result?.ok === true && result.reloadFailed !== true) setOverrides({})
+      setConfirmRemoval(false)
+    }
 
     const effectiveInputRate = (row) => {
       const p = row && row.price
@@ -1603,8 +1674,8 @@ window.__ModuleLoader__.load({
     const q = modelQuery.trim().toLowerCase()
     const visibleParityRows = parityRows
       .filter(row => {
-        if (modelFilter === 'declared' && !isTicked(row)) return false
-        if (modelFilter === 'missing' && (row.state === 'extra' || isTicked(row))) return false
+        // Filter on the saved state so a tick does not move a row out from under the pointer.
+        if ((modelFilter === 'declared' || modelFilter === 'missing') && row.state !== modelFilter) return false
         if (modelFilter === 'vision' && !row.vision) return false
         if (q !== '') {
           const nameHit = String(row.name || '').toLowerCase().indexOf(q) >= 0
@@ -1631,9 +1702,20 @@ window.__ModuleLoader__.load({
         return String(a.name).localeCompare(String(b.name))
       })
 
+    const visibleSelectable = visibleParityRows.filter(selectable)
+    const filtered = q !== '' || modelFilter !== 'all'
+    const refreshButton = h('button', {
+      type: 'button', className: 'oku-btn oku-btn-sm oku-parity-refresh',
+      disabled: busy,
+      onClick: () => { void controller.refreshModels() },
+    }, state.modelsRefreshing ? t('models.refreshingModels') : t('models.refreshModels'))
+
     return parity === null ? null : h('div', { className: 'oku-parity' },
       parity.reason === 'catalog-pending' || parity.reason === 'catalog-failed'
-        ? h('div', { className: 'oku-callout' }, t(parity.reason === 'catalog-pending' ? 'models.parityPending' : 'models.parityFailed'))
+        ? h('div', { className: 'oku-callout oku-callout-row' },
+            h('span', { role: 'status' }, t(!state.data.configured ? 'models.keyRequired'
+              : parity.reason === 'catalog-pending' ? 'models.parityPending' : 'models.parityFailed')),
+            state.data.configured ? refreshButton : null)
         : [
             h('div', { key: 'head', className: 'oku-parity-head' },
               h('div', { className: 'oku-parity-summary' },
@@ -1650,23 +1732,7 @@ window.__ModuleLoader__.load({
                         count: fmtCount(parity.chat),
                       }))
                   : null),
-              h('div', { className: 'oku-parity-actions' },
-                parityRows.length > 0 && selectableRows.length > 0
-                  ? [
-                      h('button', { key: 'all', type: 'button', className: 'oku-btn oku-btn-sm', onClick: () => setAll(true) }, t('models.selectAll')),
-                      h('button', { key: 'none', type: 'button', className: 'oku-btn oku-btn-sm', onClick: () => setAll(false) }, t('models.selectNone')),
-                    ]
-                  : null,
-                // The catalogue is read on demand only: this button is the one path
-                // that re-reads it, so a background poll can never replace the list
-                // underneath a reader who did not ask.
-                h('button', {
-                  type: 'button',
-                  className: 'oku-btn oku-btn-sm oku-parity-refresh',
-                  disabled: state.modelsRefreshing === true,
-                  onClick: () => { void controller.refreshModels() },
-                  title: t('models.refreshModels'),
-                }, state.modelsRefreshing === true ? t('models.refreshingModels') : t('models.refreshModels')))),
+              refreshButton),
             // The rows below describe live models, so a catalogue read that failed
             // and left the previous answer in place must say so: otherwise an old
             // context window or effort ladder reads as today's official one.
@@ -1676,11 +1742,10 @@ window.__ModuleLoader__.load({
                   h('span', null, t('models.parityStale', { when: fmtInstant(new Date(parity.fetchedAt).toISOString()) })))
               : null,
             parityRows.length === 0
-              ? h('div', { key: 'list', className: 'oku-callout' }, t('models.allDeclared'))
+              ? h('div', { key: 'list', className: 'oku-callout' }, t('models.noChat'))
               : [
-                  selectableRows.length === 0
-                    ? null
-                    : h('div', { key: 'hint', className: 'oku-note' }, t('models.hint')),
+                  selectableRows.length === 0 ? null
+                    : h('div', { key: 'hint', className: 'oku-note' }, t(canWrite ? 'models.hint' : 'models.syncNoEditor')),
                   h('search', { key: 'toolbar', className: 'oku-model-toolbar' },
                     h('input', {
                       type: 'search',
@@ -1690,13 +1755,6 @@ window.__ModuleLoader__.load({
                       value: modelQuery,
                       onChange: (event) => setModelQuery(event.target.value),
                     }),
-                    h('div', { className: 'oku-filter-group', role: 'group', 'aria-label': t('models.parityTitle') },
-                      [['all', t('models.filterAll')], ['declared', t('models.filterDeclared')], ['missing', t('models.filterMissing')], ['vision', t('models.filterVision')]].map(([val, lbl]) =>
-                        h('button', {
-                          key: val, type: 'button', className: 'oku-filter-btn',
-                          'aria-pressed': modelFilter === val,
-                          onClick: () => setModelFilter(val),
-                        }, lbl))),
                     h('select', {
                       className: 'oku-select',
                       'aria-label': t('models.sortLabel'),
@@ -1706,7 +1764,29 @@ window.__ModuleLoader__.load({
                       h('option', { value: 'name' }, t('models.sortName')),
                       h('option', { value: 'price-asc' }, t('models.sortPriceAsc')),
                       h('option', { value: 'price-desc' }, t('models.sortPriceDesc')),
-                      h('option', { value: 'ctx-desc' }, t('models.sortCtxDesc')))),
+                      h('option', { value: 'ctx-desc' }, t('models.sortCtxDesc'))),
+                    h('div', { className: 'oku-filter-group', role: 'group', 'aria-label': t('models.parityTitle') },
+                      [['all', t('models.filterAll')], ['declared', t('models.filterDeclared')], ['missing', t('models.filterMissing')], ['vision', t('models.filterVision')]].map(([val, lbl]) =>
+                        h('button', {
+                          key: val, type: 'button', className: 'oku-filter-btn',
+                          'aria-pressed': modelFilter === val,
+                          onClick: () => setModelFilter(val),
+                        }, lbl))),
+                    h('div', { className: 'oku-selection' },
+                      h('span', { role: 'status' }, t('models.selection', {
+                        n: fmtCount(tickedCodes.length), visible: fmtCount(visibleParityRows.length), total: fmtCount(parityRows.length),
+                      })),
+                      !canWrite || selectableRows.length === 0 ? null : h('div', { className: 'oku-parity-actions' },
+                        h('button', {
+                          type: 'button', className: 'oku-btn oku-btn-sm',
+                          disabled: locked || visibleSelectable.every(isTicked),
+                          onClick: () => changeSelection(visibleSelectable, true),
+                        }, t(filtered ? 'models.selectVisible' : 'models.selectAll')),
+                        h('button', {
+                          type: 'button', className: 'oku-btn oku-btn-sm',
+                          disabled: locked || !visibleSelectable.some(isTicked),
+                          onClick: () => changeSelection(visibleSelectable, false),
+                        }, t(filtered ? 'models.clearVisible' : 'models.selectNone'))))),
                   visibleParityRows.length === 0
                     ? h('div', { key: 'empty-filter', className: 'oku-callout oku-callout-row' },
                         h('span', null, t('models.noMatch')),
@@ -1717,10 +1797,10 @@ window.__ModuleLoader__.load({
                     : h('div', { key: 'list', className: 'oku-parity-list' },
                         visibleParityRows.map(row => {
                           const wired = row.state === 'declared'
-                          const ticked = row.state !== 'extra' && row.state !== 'unknown' && isTicked(row)
-                          const changed = row.state !== 'extra' && row.state !== 'unknown' && ticked !== wired
-                          const label = wired ? t('models.state.declared') : row.state === 'extra' ? t('models.state.extra') : row.state === 'unknown' ? t('models.state.unknown') : t('models.state.missing')
-                          const stateClass = wired ? 'is-declared' : row.state === 'extra' ? 'is-extra' : ''
+                          const ticked = selectable(row) && isTicked(row)
+                          const changed = selectable(row) && ticked !== wired
+                          const label = changed ? t(ticked ? 'models.state.add' : 'models.state.remove') : t('models.state.' + row.state)
+                          const stateClass = changed ? 'is-pending' : wired ? 'is-declared' : row.state === 'extra' ? 'is-extra' : ''
                           const price = row.price
                           const hasPrice = price !== null && price !== undefined
                           // The off-peak rate is preferred because that is what most of the
@@ -1753,8 +1833,9 @@ window.__ModuleLoader__.load({
                                 : h('span', { className: 'oku-model-check-label', title: label },
                                     h('input', {
                                       type: 'checkbox', className: 'oku-parity-check',
-                                      checked: ticked,
-                                      onChange: () => toggle(row),
+                                      checked: ticked, disabled: locked || !canWrite,
+                                      'aria-label': row.name + ' · ' + label,
+                                      onChange: () => changeSelection([row], !ticked),
                                     })),
                               h('span', { className: 'oku-model-name', title: row.code }, row.name),
                               h('span', { className: 'oku-model-tail' },
@@ -1821,38 +1902,32 @@ window.__ModuleLoader__.load({
                                   : t('models.efforts', { list: (row.efforts || []).join(' / ') }))))
                         })),
                 ],
-            // The button appears when a write would change the route OR unavailable
-            // 'extra' models remain in the route to remove.
-            parity.canWrite === true && needsSync
-              ? h('div', { key: 'sync', className: 'oku-sync-bar' },
-                  h('span', { className: 'oku-note' },
-                    selectionDirty
-                      ? t('models.dirtyHint')
-                      : t('models.extraHint', { n: fmtCount(extraRows.length) })),
-                  h('div', { className: 'oku-sync-row' },
-                    selectionDirty
-                      ? h('button', {
-                          type: 'button', className: 'oku-btn',
-                          disabled: state.syncing,
-                          onClick: () => setOverrides({}),
-                        }, t('models.resetChanges'))
-                      : null,
-                    h('button', {
-                      type: 'button', className: 'oku-btn oku-btn-primary',
-                      disabled: state.syncing,
-                      onClick: async () => {
-                        const res = await controller.syncModels(tickedCodes)
-                        if (res && res.ok === true) setOverrides({})
-                      },
-                    }, state.syncing
-                      ? t('models.syncing')
-                      : selectionDirty
-                        ? (tickedCodes.length === 0
-                            ? t('models.syncNone')
-                            : t('models.syncSelected', { n: fmtCount(tickedCodes.length) }))
-                        : t('models.cleanExtra', { n: fmtCount(extraRows.length) }))))
+            needsSync || syncNote
+              ? h('div', { key: 'sync', className: 'oku-sync-dock' },
+                  syncNote,
+                  !needsSync || staleAfterSave ? null : h('div', { className: 'oku-sync-bar' },
+                    h('div', { className: 'oku-sync-summary', role: 'status' },
+                      confirming ? t('models.removePrompt') : [
+                        selectionDirty ? h('span', { key: 'changes' }, t('models.dirtyHint', { add: fmtCount(added), remove: fmtCount(removed) })) : null,
+                        extraRows.length ? h('span', { key: 'extra' }, t('models.extraHint', { n: fmtCount(extraRows.length) })) : null,
+                      ]),
+                    h('div', { className: 'oku-sync-row' },
+                      confirming || selectionDirty ? h('button', {
+                        type: 'button', className: 'oku-btn', disabled: busy,
+                        onClick: () => {
+                          controller.clearSyncResult()
+                          if (!confirming) setOverrides({})
+                          setConfirmRemoval(false)
+                        },
+                      }, t(confirming ? 'models.cancel' : 'models.resetChanges')) : null,
+                      h('button', {
+                        type: 'button', className: 'oku-btn ' + (removing ? 'oku-btn-remove' : 'oku-btn-primary'),
+                        disabled: busy, onClick: save,
+                      }, state.syncing ? t('models.syncing')
+                        : removing ? t(confirming ? 'models.confirmRemove' : 'models.syncNone')
+                          : selectionDirty ? t('models.syncSelected', { n: fmtCount(tickedCodes.length) })
+                            : t('models.cleanExtra', { n: fmtCount(extraRows.length) })))))
               : null,
-            syncNote ? h('div', { key: 'sync-note' }, syncNote) : null,
             h('div', { key: 'omit', className: 'oku-note' }, t('models.generatorsOmitted'))])
   }
 
@@ -2091,8 +2166,8 @@ window.__ModuleLoader__.load({
             h('div', { className: 'oku-note' },
               t('trend.samples', { n: fmtCount(trend.samples), from: fmtInstant(new Date(trend.from).toISOString()) }))))
 
-    // Parity section lives in ParitySection (below Panel): it owns its tick overrides.
-    const parityBlock = h(ParitySection, { parity, parityRows, state, t, controller, modelQuery, modelFilter, modelSort, setModelQuery, setModelFilter, setModelSort })
+    // A replacement key starts with a new account-specific selection.
+    const parityBlock = h(ParitySection, { key: state.keyRevision, parity, parityRows, state, t, controller, modelQuery, modelFilter, modelSort, setModelQuery, setModelFilter, setModelSort })
 
 
     const models = snapshot ? snapshot.models : null
@@ -2168,6 +2243,7 @@ window.__ModuleLoader__.load({
     ].filter(Boolean).join(' · ')
 
     const alerts = []
+    if (state.error) alerts.push(h('div', { key: 'load', className: 'oku-alert error', role: 'alert' }, t('panel.readFailed', { message: state.error })))
     if (failure) {
       alerts.push(h('div', { key: 'f', className: 'oku-alert' + (failure.kind === 'internal' ? ' error' : ''), role: 'alert' },
         h('span', { 'aria-hidden': 'true' }, failure.kind === 'internal' ? '✕' : '⚠'),
@@ -2179,7 +2255,7 @@ window.__ModuleLoader__.load({
         h('span', null, t('panel.staleHint'))))
     }
 
-    const keyNeeded = !configured || (failure !== null && failure !== undefined && failure.kind === 'unauthorized')
+    const keyNeeded = data !== null && (failure?.kind === 'unauthorized' || (!configured && failure?.kind !== 'internal'))
     const keyErrorMessage = !state.keyError ? null
       : state.keyError === 'no-store' ? t('key.noStore')
         : state.keyError === 'invalid-key' ? t('key.invalid')
@@ -2209,14 +2285,14 @@ window.__ModuleLoader__.load({
           onClick: () => setRevealKey(v => !v),
         }, revealKey ? t('key.hide') : t('key.show')),
         h('button', {
-          type: 'button', className: 'oku-btn oku-btn-primary', disabled: state.saving || draftKey.trim() === '',
+          type: 'button', className: 'oku-btn oku-btn-primary', disabled: state.saving || state.syncing || draftKey.trim() === '',
           onClick: async () => {
             const ok = await controller.saveKey(draftKey.trim())
             if (ok) { setDraftKey(''); setRevealKey(false); setShowKeyForm(false) }
           },
         }, state.saving ? t('key.saving') : t('key.save')),
         configured && (data && (data.keySource === 'ref' || data.keySource === 'record')) ? h('button', {
-          type: 'button', className: 'oku-btn', disabled: state.saving,
+          type: 'button', className: 'oku-btn', disabled: state.saving || state.syncing,
           onClick: async () => {
             const ok = await controller.clearKey()
             if (ok) { setDraftKey(''); setRevealKey(false); setShowKeyForm(false) }

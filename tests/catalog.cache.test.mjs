@@ -2,13 +2,13 @@
  * 目录缓存与 key 绑定：换 key 后不能继续显示上一个账号的可调用集合。
  *
  * 刷新（force）本来就会重读两个端点，这条测试守的是另一处更容易漏掉的路径：
- * 非强制的轮询在 TTL 内直接用缓存。如果缓存只按时间判断，换了 key 也要等十分钟
+ * 非强制的轮询在 TTL 内直接用缓存。如果缓存只按时间判断，换了 key 也要等一小时
  * 才更新，"可调用 N 个"就会短暂说谎。
  */
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { createCatalogReader } from '../src/fetcher.js'
+import { BACKOFF_BASE_MS, createCatalogReader } from '../src/fetcher.js'
 
 const PUBLIC = { models: [
   { code: 'a', name: 'A', kind: 'chat', context_window: 1000, max_output: 100, reasoning_efforts: ['low'] },
@@ -39,16 +39,16 @@ function transport(queue) {
   return { calls, fetch, queue }
 }
 
-function readerWith(t, keyRef) {
+function readerWith(now, keyRef) {
   const wire = transport([
     { part: '/api/public/models', body: PUBLIC },
     { part: '/v1/models', body: () => (keyRef.current === 'ok_live_one' ? ACCOUNT_ONE : ACCOUNT_TWO) },
   ])
   const reader = createCatalogReader({
     currentConfig: () => ({}),
-    resolveKey: async () => ({ key: keyRef.current, source: 'test' }),
+    resolveKey: async () => keyRef.current === null ? null : { key: keyRef.current, source: 'test' },
     fetch: wire.fetch,
-    now: () => 1_700_000_000_000,
+    now: now ?? (() => 1_700_000_000_000),
   })
   return { wire, reader }
 }
@@ -73,6 +73,59 @@ describe('catalog cache follows the credential', () => {
     const next = await reader.read({})
     assert.equal(next.callable.size, 2, 'the second key calls two models, and the cache must not hide that')
     assert.ok(wire.calls.some(call => call.auth === 'Bearer ok_live_two'), 'the new key reached the wire')
+  })
+
+  it('forgets the old account even if the replacement key fails or is cleared', async () => {
+    const key = { current: 'ok_live_one' }
+    const { reader, wire } = readerWith(null, key)
+    await reader.read()
+    key.current = 'ok_live_two'
+    wire.queue[1].body = () => { throw new Error('offline') }
+    const failed = await reader.read()
+    assert.equal(failed.callable, null)
+    assert.equal(failed.failure.kind, 'network')
+    const calls = wire.calls.length
+    assert.equal((await reader.read()).callable, null)
+    assert.equal(wire.calls.length, calls, 'the new account has its own backoff')
+
+    key.current = 'ok_live_one'
+    wire.queue[1].body = ACCOUNT_ONE
+    assert.equal((await reader.read()).callable.size, 1)
+    key.current = null
+    const cleared = await reader.read()
+    assert.equal(cleared.callable, null)
+    assert.equal(cleared.catalog.size, 2)
+  })
+
+  it('keeps a failed refresh stale and retries after backoff, not after the original TTL', async () => {
+    let clock = 1_700_000_000_000
+    const { reader, wire } = readerWith(() => clock, { current: 'ok_live_one' })
+    const previous = await reader.read()
+    clock += 1000
+    wire.queue[1].body = () => { throw new Error('offline') }
+    assert.equal((await reader.read({ force: true })).stale, true)
+    const calls = wire.calls.length
+    const cached = await reader.read()
+    assert.equal(cached.stale, true)
+    assert.equal(cached.fetchedAt, previous.fetchedAt)
+    assert.equal(cached.callable.size, 1)
+    assert.equal(wire.calls.length, calls)
+
+    wire.queue[1].body = ACCOUNT_TWO
+    clock += BACKOFF_BASE_MS
+    const recovered = await reader.read()
+    assert.equal(recovered.stale, false)
+    assert.equal(recovered.failure, null)
+    assert.equal(recovered.callable.size, 2)
+  })
+
+  it('reports an empty initial public catalogue as failed, not perpetually pending', async () => {
+    const { reader, wire } = readerWith(null, { current: 'ok_live_one' })
+    wire.queue[0].body = { models: [] }
+    const result = await reader.read()
+    assert.equal(result.failure.kind, 'bad-payload')
+    assert.equal(result.stale, false)
+    assert.equal(result.catalog, null)
   })
 
   it('a forced read always re-reads both endpoints', async () => {

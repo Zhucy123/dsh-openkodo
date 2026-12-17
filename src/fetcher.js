@@ -366,7 +366,7 @@ export function createCatalogReader(options) {
   let callable = null
   /** Plan -> included model codes from `/api/public/plans`; null until a read succeeds. A failed plans read keeps the last table (or null, which makes billing fall back to the catalogue rule) and never counts as a catalog failure. @type {Map<string, Set<string>> | null} */
   let planAllowances = null
-  /** Which credential the cached account list was read with. */
+  /** Which credential the callable list and retry window belong to. */
   let accountKey = null
   let fetchedAt = null
   let failure = null
@@ -374,8 +374,6 @@ export function createCatalogReader(options) {
   let catalogFailures = 0
   /** Earliest instant at which the next automatic attempt may run. */
   let catalogNextAttemptAt = 0
-  /** Wall-clock of the last catalog attempt, successful or not. */
-  let catalogAttemptedAt = null
   /** @type {Promise<CatalogState> | null} */
   let inFlight = null
   /** Credential key bound to the currently running request. @type {string | null} */
@@ -405,20 +403,17 @@ export function createCatalogReader(options) {
     const timer = setTimeout(() => { abort.abort() }, timeoutMs)
     const headers = { accept: 'application/json' }
     if (authorization !== null) headers.authorization = authorization
-    let response
     try {
-      response = await transport(url, { method: 'GET', headers, signal: abort.signal, redirect: 'error' })
-    } catch (error) {
-      if (abort.signal.aborted) error.timedOut = true
-      throw error
-    }
-    try {
+      const response = await transport(url, { method: 'GET', headers, signal: abort.signal, redirect: 'error' })
       if (!response.ok) {
         // Carry the status on the error so the catch below can classify it without
         // re-reading a response that is already consumed.
         throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status })
       }
       return await response.json()
+    } catch (error) {
+      if (abort.signal.aborted) error.timedOut = true
+      throw error
     } finally {
       clearTimeout(timer)
     }
@@ -429,7 +424,7 @@ export function createCatalogReader(options) {
     // The credential is resolved before the cache is trusted: which models a key
     // may call is a property of the key, so a list read with a different key must
     // never be reused. Without this, replacing the key would keep showing the old
-    // account's callable set until the ten-minute cache happened to expire.
+    // account's callable set until the cache happened to expire.
     let credential = null
     let credentialError = null
     try { credential = await options.resolveKey() } catch (error) { credentialError = error }
@@ -448,28 +443,29 @@ export function createCatalogReader(options) {
       return publish(catalog !== null)
     }
     const requestedKey = credential === null ? null : credential.key
-    const keyChanged = credential !== null && accountKey !== null && credential.key !== accountKey
-    const sameKey = credential === null ? accountKey === null : credential.key === accountKey
-    // The public catalog is key-independent: a fresh copy is reusable even
-    // with no key (or a rejected one), so the no-key poll does not re-fetch
-    // it every minute. The callable set above is what stays key-bound.
-    const publicFresh = catalog !== null && fetchedAt !== null && now() - fetchedAt < CATALOG_TTL_MS
-    const fresh = publicFresh && (credential === null || (callable !== null && sameKey))
-    if (!force && fresh) return publish(false)
-    if (!force && !keyChanged && catalogNextAttemptAt > now()) return publish(catalog !== null)
-    if (inFlight !== null) {
+    while (inFlight !== null) {
       if (!force && requestedKey === inFlightKey) return await inFlight
       await inFlight.catch(() => {})
-      const nextSameKey = requestedKey === null ? accountKey === null : requestedKey === accountKey
-      const nextFresh = catalog !== null && fetchedAt !== null && now() - fetchedAt < CATALOG_TTL_MS
-      if (!force && nextFresh && callable !== null && nextSameKey) return publish(false)
     }
+    // Only public prices are shared. If a new key fails its first read,
+    // the previous account's models must not become its fallback.
+    if (requestedKey !== accountKey) {
+      accountKey = requestedKey
+      callable = null
+      catalogFailures = 0
+      catalogNextAttemptAt = 0
+      failure = null
+    }
+    // A failed manual refresh supersedes the previous TTL. Preserve the stale
+    // indicator through backoff and retry as soon as the retry window opens.
+    const publicFresh = catalog !== null && fetchedAt !== null && now() - fetchedAt < CATALOG_TTL_MS
+    if (!force && failure === null && publicFresh && (credential === null || callable !== null)) return publish(false)
+    if (!force && catalogNextAttemptAt > now()) return publish(catalog !== null)
 
     inFlightKey = requestedKey
     inFlight = (async () => {
       const settings = config()
       const timeoutMs = Number.isFinite(settings.timeoutMs) && settings.timeoutMs > 0 ? settings.timeoutMs : 8000
-      catalogAttemptedAt = now()
       try {
         // The public catalog and the plans listing need no credential and are
         // read in parallel: prices are what make a model measurable even with
@@ -501,7 +497,6 @@ export function createCatalogReader(options) {
             // An empty account list is a real answer (nothing is callable), not a
             // failed read, so it replaces the cache rather than being ignored.
             callable = nextCallable
-            accountKey = credential.key
           } catch (error) {
             accountError = error
           }
@@ -518,18 +513,18 @@ export function createCatalogReader(options) {
             message: redact(accountError.timedOut === true ? `catalog request timed out after ${timeoutMs} ms` : String(accountError?.message || accountError)),
           }
           catalogNextAttemptAt = now() + backoffDelay(catalogFailures)
-          if (publicOk) fetchedAt = now()
+          if (publicOk && fetchedAt === null) fetchedAt = now()
           return publish(true)
         }
 
-        if (!publicOk && catalog !== null) {
+        if (!publicOk) {
           // An empty public answer is not a success to trust for an hour:
           // keep the previous list on screen but report it stale, and let
           // the next poll retry on the backoff ladder rather than the TTL.
           catalogFailures += 1
           failure = { kind: 'bad-payload', status: null, message: 'The public catalog came back empty.' };
           catalogNextAttemptAt = now() + backoffDelay(catalogFailures)
-          return publish(true)
+          return publish(catalog !== null)
         }
 
         fetchedAt = now()
